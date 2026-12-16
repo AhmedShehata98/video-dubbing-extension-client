@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runPipeline } from './client';
+import { fetchYouTubeLanguages, runPipeline } from './client';
 import { parseErrorBody } from './errors';
 
 const request = {
@@ -54,5 +54,18 @@ describe('runPipeline', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('failed')));
     const run = runPipeline(request, { signal: new AbortController().signal });
     await expect(run).rejects.toMatchObject({ info: { code: 'network_error' } });
+  });
+});
+
+describe('fetchYouTubeLanguages', () => {
+  it('uses the route mounted under /transcript', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchYouTubeLanguages('https://youtu.be/a', new AbortController().signal);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      'http://api.test/transcript/youtube/languages?url=https%3A%2F%2Fyoutu.be%2Fa',
+    );
   });
 });

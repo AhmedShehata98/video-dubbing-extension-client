@@ -76,7 +76,7 @@ export function fetchYouTubeLanguages(
   url: string,
   signal: AbortSignal,
 ): Promise<TranscriptLanguage[]> {
-  return request<TranscriptLanguage[]>(`/youtube/languages?url=${encodeURIComponent(url)}`, {
+  return request<TranscriptLanguage[]>(`/transcript/youtube/languages?url=${encodeURIComponent(url)}`, {
     signal,
   });
 }
