@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
@@ -14,7 +13,8 @@ function apiHostPermission(): string {
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
-  alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  // WXT fixes `@` to the project root, so the source folders get their own aliases.
+  alias: { '@/modules': 'src/modules', '@/shared': 'src/shared' },
   manifest: () => ({
     name: 'Video Localization',
     description: 'Translated captions and AI dubbing for YouTube and Udemy.',

@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '../../src/shared/styles/theme.css';
+
+@source '../../src/modules/overlay';
+@source '../../src/shared';
