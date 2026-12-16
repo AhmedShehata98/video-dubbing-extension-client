@@ -1,0 +1,72 @@
+import type { LanguageCode } from '@/shared/lib/languages';
+
+export interface TimedText {
+  text: string;
+  start: number;
+  duration: number;
+}
+
+export interface PipelineRequest {
+  url: string;
+  source_lang: LanguageCode;
+  target_lang: LanguageCode;
+  until: 'translate' | 'dub';
+  voice?: string;
+  refresh?: boolean;
+}
+
+export type PipelineStep = 'transcript' | 'translation' | 'tts';
+
+export interface StepStatus {
+  step: PipelineStep;
+  status: 'cached' | 'done' | 'skipped';
+}
+
+export interface AudioSegment {
+  id: number;
+  start: number;
+  end: number;
+  duration: number;
+  audio_base64: string;
+}
+
+export interface TtsResult {
+  model: string;
+  voice: string;
+  sample_rate: number;
+  format: string;
+  segments: AudioSegment[];
+}
+
+export interface PipelineResult {
+  video_id: string;
+  platform: string;
+  steps: StepStatus[];
+  transcript: {
+    video: { title: string | null; duration: number | null };
+    segments: TimedText[];
+  };
+  translation: { segments: TimedText[] } | null;
+  tts: TtsResult | null;
+}
+
+export interface TtsModel {
+  name: string;
+  loaded: boolean;
+  sample_rate: number | null;
+  voices: { id: number; name: string }[];
+}
+
+export interface TranscriptLanguage {
+  name: string;
+  code: string;
+  is_generated: boolean;
+}
+
+export interface ApiErrorInfo {
+  code: string;
+  message: string;
+  status: number | null;
+  failedStep?: PipelineStep;
+  completedSteps: PipelineStep[];
+}

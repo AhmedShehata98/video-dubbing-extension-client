@@ -1,0 +1,82 @@
+/** The only module that talks to the server. */
+import { ApiError, parseErrorBody } from './errors';
+import type { PipelineRequest, PipelineResult, TranscriptLanguage, TtsModel } from './types';
+
+const SAMPLE_TEXT = 'مَرْحَبًا. هٰذَا مِثَالٌ لِلصَّوْتِ.';
+
+function baseUrl(): string {
+  return String(import.meta.env.WXT_API_BASE_URL).replace(/\/+$/, '');
+}
+
+async function request<T>(path: string, init: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl()}${path}`, init);
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
+    throw new ApiError({
+      code: 'network_error',
+      message: `Could not reach the server at ${baseUrl()}. Check that it is running.`,
+      status: null,
+      completedSteps: [],
+    });
+  }
+
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    throw new ApiError(parseErrorBody(response.status, body));
+  }
+  // The shapes are defined by the server's Pydantic response models.
+  return (await response.json()) as T;
+}
+
+function postJson(body: unknown, signal: AbortSignal, headers?: Record<string, string>) {
+  return {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal,
+  };
+}
+
+export async function runPipeline(
+  body: PipelineRequest,
+  options: { signal: AbortSignal; udemyToken?: string },
+): Promise<PipelineResult> {
+  const headers = options.udemyToken
+    ? { 'X-Udemy-Access-Token': options.udemyToken }
+    : undefined;
+  const response = await request<{ data: PipelineResult }>(
+    '/pipeline',
+    postJson(body, options.signal, headers),
+  );
+  return response.data;
+}
+
+export function fetchTtsModels(signal: AbortSignal): Promise<TtsModel[]> {
+  return request<TtsModel[]>('/tts/models?load=true', { signal });
+}
+
+export async function fetchVoiceSample(
+  model: string,
+  voice: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const body = { model, voice, segments: [{ text: SAMPLE_TEXT, start: 0, end: 4 }] };
+  const response = await request<{ data: { segments: { audio_base64: string }[] } }>(
+    '/tts',
+    postJson(body, signal),
+  );
+  const [segment] = response.data.segments;
+  if (!segment) throw new Error('The server returned no audio.');
+  return segment.audio_base64;
+}
+
+export function fetchYouTubeLanguages(
+  url: string,
+  signal: AbortSignal,
+): Promise<TranscriptLanguage[]> {
+  return request<TranscriptLanguage[]>(`/youtube/languages?url=${encodeURIComponent(url)}`, {
+    signal,
+  });
+}
