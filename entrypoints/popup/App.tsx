@@ -1,9 +1,10 @@
-﻿function App() {
+import { MemoryRouter } from 'react-router-dom';
+import { PopupRoutes } from '@/modules/dubbing';
+
+export function App() {
   return (
-    <div className="w-80 p-4">
-      <h1 className="text-lg font-semibold text-blue-600">Video Dubbing</h1>
-    </div>
+    <MemoryRouter>
+      <PopupRoutes />
+    </MemoryRouter>
   );
 }
-
-export default App;
