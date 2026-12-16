@@ -1,0 +1,91 @@
+import { cn } from '@/shared/lib/cn';
+import { Button } from '@/shared/ui/Button';
+import { Icon } from '@/shared/ui/Icon';
+import { useVoices } from '../hooks/useVoices';
+
+interface VoiceListProps {
+  selected: string | null;
+  onSelect: (voice: string) => void;
+}
+
+export function VoiceList({ selected, onSelect }: VoiceListProps) {
+  const { state, retry, playSample, sampling, sampleError } = useVoices();
+
+  if (state.status === 'loading') {
+    return (
+      <div role="status" className="flex flex-col gap-2">
+        <span className="text-body-sm text-on-surface-variant">
+          Loading voices… The first load downloads the model.
+        </span>
+        <div className="h-11 animate-pulse rounded-md bg-surface-mid" />
+        <div className="h-11 animate-pulse rounded-md bg-surface-mid" />
+      </div>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <div role="alert" className="flex flex-col gap-2 rounded-md bg-error-container p-3">
+        <p className="text-body-sm text-on-error-container">{state.message}</p>
+        <Button variant="secondary" icon="refresh" onClick={retry}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+  if (!state.voices.length) {
+    return <p className="text-body-sm text-on-surface-variant">The server has no voices.</p>;
+  }
+
+  const active = selected ?? state.voices[0];
+  return (
+    <>
+      <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+        {state.voices.map((voice) => {
+          const isSelected = voice === active;
+          return (
+            <li
+              key={voice}
+              className={cn(
+                'flex min-h-11 shrink-0 items-center justify-between gap-2 rounded-md border px-3',
+                isSelected
+                  ? 'border-primary bg-primary-container text-on-primary-container'
+                  : 'border-outline-variant bg-surface',
+              )}
+            >
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onSelect(voice)}
+                className="flex flex-1 cursor-pointer items-center gap-2.5 py-2 text-title-sm"
+              >
+                <Icon
+                  name={isSelected ? 'radioChecked' : 'radioUnchecked'}
+                  className={cn('size-4.5', isSelected ? 'text-primary' : 'text-outline')}
+                />
+                {voice}
+              </button>
+              <button
+                type="button"
+                aria-label={`Play ${voice} sample`}
+                disabled={sampling === voice}
+                onClick={() => void playSample(voice)}
+                className={cn(
+                  'inline-flex size-9 cursor-pointer items-center justify-center rounded-full',
+                  isSelected ? 'bg-primary text-on-primary' : 'bg-surface-mid text-on-surface',
+                  sampling === voice && 'animate-pulse',
+                )}
+              >
+                <Icon name="playArrow" className="size-4.5" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {sampleError && (
+        <p role="alert" className="text-body-sm text-error">
+          {sampleError}
+        </p>
+      )}
+    </>
+  );
+}

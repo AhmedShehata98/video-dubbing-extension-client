@@ -7,3 +7,4 @@ export {
   type CaptionPosition,
   type Settings,
 } from './services/store';
+export { SettingsScreen } from './components/SettingsScreen';
