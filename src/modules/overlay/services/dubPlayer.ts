@@ -5,6 +5,8 @@ import { clipAt } from './timeline';
 const CORRECT_DRIFT_SECONDS = 0.35;
 /** Beyond this the user is told, and can resync. */
 const REPORT_DRIFT_SECONDS = 1.5;
+/** Video time never moves this far between two ticks unless the user seeks. */
+const SEEK_SECONDS = 1;
 
 export interface DubFrame {
   dubTime: number | null;
@@ -16,6 +18,7 @@ export class DubPlayer {
   private readonly clips: AudioSegment[];
   private readonly audio = new Audio();
   private current = -1;
+  private videoTime = 0;
   private url: string | undefined;
   isBlocked = false;
 
@@ -24,6 +27,8 @@ export class DubPlayer {
   }
 
   sync(video: HTMLVideoElement, isAudible: boolean): DubFrame {
+    const hasSeeked = Math.abs(video.currentTime - this.videoTime) > SEEK_SECONDS;
+    this.videoTime = video.currentTime;
     const position = isAudible ? clipAt(this.clips, video.currentTime) : null;
     const clip = position && this.clips[position.index];
     if (!position || !clip) {
@@ -35,10 +40,11 @@ export class DubPlayer {
     if (isNewClip) this.load(position.index, clip);
     this.audio.playbackRate = video.playbackRate * position.speed;
 
-    const lag = isNewClip ? 0 : (position.offset - this.audio.currentTime) / position.speed;
+    const isRepositioned = isNewClip || hasSeeked;
+    const lag = isRepositioned ? 0 : (position.offset - this.audio.currentTime) / position.speed;
     const isSmallDrift =
       Math.abs(lag) > CORRECT_DRIFT_SECONDS && Math.abs(lag) <= REPORT_DRIFT_SECONDS;
-    if (isNewClip || isSmallDrift) this.audio.currentTime = position.offset;
+    if (isRepositioned || isSmallDrift) this.audio.currentTime = position.offset;
 
     if (video.paused || video.seeking) {
       this.audio.pause();

@@ -4,6 +4,10 @@
 
 @source '../../src';
 
+:root {
+  color-scheme: light dark;
+}
+
 body {
   width: 380px;
   min-height: 600px;

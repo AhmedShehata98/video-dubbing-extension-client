@@ -76,7 +76,10 @@ export function createController(onActivate: () => void) {
       const original = result.transcript.segments[index]?.text ?? null;
       set({ caption: text === undefined ? null : { text, original } });
     }
-    set({ drift: Math.round((frame?.drift ?? 0) * 10) / 10, isBlocked: player?.isBlocked ?? false });
+    set({
+      drift: Math.round((frame?.drift ?? 0) * 10) / 10,
+      isBlocked: player?.isBlocked ?? false,
+    });
   };
 
   const reset = () => {
