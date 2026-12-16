@@ -1,5 +1,6 @@
 import { SegmentedControl, Slider, Toggle } from '@/shared/ui/controls';
 import { UdemyNotice } from '@/shared/ui/UdemyNotice';
+import { VideoFrame } from '@/shared/ui/VideoFrame';
 import type { Settings } from '../services/store';
 
 const POSITIONS = [
@@ -20,6 +21,12 @@ interface CaptionSettingsProps {
 export function CaptionSettings({ settings, change }: CaptionSettingsProps) {
   return (
     <>
+      <VideoFrame
+        language={settings.targetLanguage}
+        hasCaptions
+        hasDubbing={false}
+        captionStyle={settings}
+      />
       <Slider
         label="Font size"
         value={settings.fontSize}
@@ -71,19 +78,6 @@ export function CaptionSettings({ settings, change }: CaptionSettingsProps) {
             +
           </button>
         </div>
-      </div>
-      <div
-        className="rounded-md p-3 text-on-primary"
-        style={{ backgroundColor: `rgb(0 0 0 / ${settings.backgroundOpacity}%)` }}
-      >
-        <p dir="rtl" lang="ar" className="font-bold" style={{ fontSize: settings.fontSize }}>
-          التعلم الآلي يبدأ بالبيانات النظيفة.
-        </p>
-        {settings.isOriginalLineShown && (
-          <p className="text-body-sm text-on-primary/75">
-            Machine learning starts with clean data.
-          </p>
-        )}
       </div>
       <UdemyNotice />
     </>

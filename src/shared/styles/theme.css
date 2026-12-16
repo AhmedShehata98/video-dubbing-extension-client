@@ -4,6 +4,7 @@
 :host {
   --c-primary: #4f46e5;
   --c-on-primary: #ffffff;
+  --c-accent: #4f46e5;
   --c-primary-container: #eef2ff;
   --c-on-primary-container: #312e81;
   --c-secondary: #0f766e;
@@ -28,6 +29,7 @@
 @media (prefers-color-scheme: dark) {
   :root,
   :host {
+    --c-accent: #a5b4fc;
     --c-primary-container: #312e81;
     --c-on-primary-container: #e0e7ff;
     --c-secondary: #14b8a6;
@@ -50,7 +52,24 @@
   }
 }
 
+/* Every control gets the same keyboard ring. */
+:where(button, a, input, select):focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 @theme inline {
+  --color-accent: var(--c-accent);
+  --color-on-warning-container: var(--c-on-warning-container);
   --color-primary: var(--c-primary);
   --color-on-primary: var(--c-on-primary);
   --color-primary-container: var(--c-primary-container);
@@ -59,7 +78,6 @@
   --color-secondary-container: var(--c-secondary-container);
   --color-on-secondary-container: var(--c-on-secondary-container);
   --color-warning-container: var(--c-warning-container);
-  --color-on-warning-container: var(--c-on-warning-container);
   --color-error: var(--c-error);
   --color-error-container: var(--c-error-container);
   --color-on-error-container: var(--c-on-error-container);
@@ -79,6 +97,7 @@
   --color-warning: #f59e0b;
   --color-on-warning: #451a03;
   --color-scrim: #000000;
+  --color-stage: #171a2e;
 
   --spacing: 4px;
 

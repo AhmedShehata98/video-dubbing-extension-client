@@ -46,8 +46,8 @@ function ReadyLayer({ controller, state }: ReadyLayerProps) {
   const isCaptioned = input.mode !== 'dubbing';
   const title =
     input.mode === 'both'
-      ? `Both · ${language.toUpperCase()} · ${settings.originalVolume}% original audio`
-      : `${LANGUAGES[language].name} · Captions`;
+      ? `${LANGUAGES[language].name} captions and dubbing`
+      : `${LANGUAGES[language].name} captions`;
 
   return (
     <>

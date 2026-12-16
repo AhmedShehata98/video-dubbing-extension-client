@@ -3,7 +3,6 @@ import { sendToBackground } from '@/shared/messaging/send';
 import type { JobInput } from '@/shared/messaging/types';
 import { Button } from '@/shared/ui/Button';
 import { Badge, BrandHeader, Card, Screen } from '@/shared/ui/layout';
-import { modeLabel } from './modes';
 
 /**
  * Stitch 08 and 09. The server answers once, when every step is finished, so
@@ -21,9 +20,7 @@ export function ProcessingScreen({ tabId, input }: { tabId: number; input: JobIn
     <Screen
       header={
         <BrandHeader>
-          <Badge>
-            {modeLabel(input.mode)} · {language}
-          </Badge>
+          <Badge>{language}</Badge>
         </BrandHeader>
       }
       footer={

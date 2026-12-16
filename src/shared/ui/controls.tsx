@@ -25,8 +25,8 @@ export function SegmentedControl<T extends string>(props: SegmentedProps<T>) {
           className={cn(
             'min-h-9 cursor-pointer rounded px-2 text-label-sm',
             option.value === value
-              ? 'bg-surface text-primary shadow-sm'
-              : 'text-on-surface-variant',
+              ? 'bg-surface text-accent shadow-sm ring-1 ring-outline-variant'
+              : 'text-on-surface-variant hover:text-on-surface',
           )}
         >
           {option.label}
@@ -50,7 +50,7 @@ export function Slider({ label, value, min, max, unit, onChange }: SliderProps) 
     <label className="flex flex-col gap-1.5">
       <span className="flex items-center justify-between text-label-sm">
         <span>{label}</span>
-        <span className="text-primary tabular-nums">
+        <span className="text-accent tabular-nums">
           {value}
           {unit}
         </span>

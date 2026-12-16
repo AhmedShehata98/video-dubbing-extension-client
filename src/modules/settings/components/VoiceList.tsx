@@ -60,7 +60,7 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
               >
                 <Icon
                   name={isSelected ? 'radioChecked' : 'radioUnchecked'}
-                  className={cn('size-4.5', isSelected ? 'text-primary' : 'text-outline')}
+                  className={cn('size-4.5', isSelected ? 'text-accent' : 'text-outline')}
                 />
                 {voice}
               </button>

@@ -9,7 +9,7 @@ import { Slider } from '@/shared/ui/controls';
 import { Icon } from '@/shared/ui/Icon';
 import { Badge, BrandHeader, Card, Loading, Screen, Status } from '@/shared/ui/layout';
 import { DubExport } from './DubExport';
-import { modeLabel } from './modes';
+import { modeSummary } from './modes';
 
 const DRIFT_LIMIT_SECONDS = 1.5;
 
@@ -72,7 +72,10 @@ export function ActiveScreen({ tabId, job, playback, onOpenSettings }: ActiveScr
       }
     >
       {playback.state === 'blocked' && (
-        <p role="alert" className="rounded-md bg-warning-container p-3.5 text-body-sm">
+        <p
+          role="alert"
+          className="rounded-md bg-warning-container p-3.5 text-body-sm text-on-warning-container"
+        >
           The browser blocked the audio. Click anywhere on the video page to start the dubbing.
         </p>
       )}
@@ -92,16 +95,26 @@ export function ActiveScreen({ tabId, job, playback, onOpenSettings }: ActiveScr
           </Button>
         </div>
       )}
-      <div className="flex items-center justify-between rounded-md bg-secondary-container p-3.5 text-on-secondary-container">
-        <span className="flex items-center gap-2.5 text-title-sm">
-          <Icon name={isDubbed ? 'recordVoice' : 'subtitles'} />
-          {modeLabel(input.mode)} on · {language}
-        </span>
-        {voice && <span className="text-label-sm">{voice}</span>}
-      </div>
-      <Card className="flex justify-between text-body-sm text-on-surface-variant tabular-nums">
-        <span>Video time · {formatTime(playback.videoTime)}</span>
-        {playback.dubTime !== null && <span>Dubbing · {formatTime(playback.dubTime)}</span>}
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2.5 text-title-sm">
+            <Icon name={isDubbed ? 'recordVoice' : 'subtitles'} className="size-5 text-secondary" />
+            {language} {modeSummary(input.mode)}
+          </span>
+          {voice && <span className="text-label-sm text-on-surface-variant">Voice {voice}</span>}
+        </div>
+        <dl className="grid grid-cols-2 gap-3 border-t border-outline-variant pt-3">
+          <div>
+            <dt className="text-body-sm text-on-surface-variant">Video time</dt>
+            <dd className="text-headline-lg tabular-nums">{formatTime(playback.videoTime)}</dd>
+          </div>
+          {playback.dubTime !== null && (
+            <div>
+              <dt className="text-body-sm text-on-surface-variant">Dubbing time</dt>
+              <dd className="text-headline-lg tabular-nums">{formatTime(playback.dubTime)}</dd>
+            </div>
+          )}
+        </dl>
       </Card>
       {isDubbed && (
         <Card>

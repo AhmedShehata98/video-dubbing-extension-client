@@ -15,10 +15,10 @@ interface PlayerChipProps {
 export function PlayerChip(props: PlayerChipProps) {
   const { code, isDubbingOn, volume, isCaptionHidden } = props;
   return (
-    <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 rounded-full border border-primary bg-scrim/80 px-3 py-1.5 text-on-primary shadow-md">
+    <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 rounded-full border border-on-primary/20 bg-scrim/80 px-3 py-1.5 text-on-primary shadow-md">
       <span className="inline-flex items-center gap-1.5 text-label-sm font-bold">
         <span className={cn('size-2 rounded-full', isDubbingOn ? 'bg-success' : 'bg-outline')} />
-        {code.toUpperCase()} · Dub
+        {code.toUpperCase()} dub
       </span>
       <button
         type="button"

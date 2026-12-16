@@ -1,13 +1,53 @@
 /** Mirrors SupportedLanguages in server/app/modules/translations/models.py. */
 export const LANGUAGES = {
-  ar: { name: 'Arabic', native: 'العربية', flag: '🇸🇦', isRtl: true },
-  en: { name: 'English', native: 'English', flag: '🇬🇧', isRtl: false },
-  es: { name: 'Spanish', native: 'Español', flag: '🇪🇸', isRtl: false },
-  fr: { name: 'French', native: 'Français', flag: '🇫🇷', isRtl: false },
-  de: { name: 'German', native: 'Deutsch', flag: '🇩🇪', isRtl: false },
-  it: { name: 'Italian', native: 'Italiano', flag: '🇮🇹', isRtl: false },
-  pt: { name: 'Portuguese', native: 'Português', flag: '🇧🇷', isRtl: false },
-  ru: { name: 'Russian', native: 'Русский', flag: '🇷🇺', isRtl: false },
+  ar: {
+    name: 'Arabic',
+    native: 'العربية',
+    isRtl: true,
+    sample: 'التعلم الآلي يبدأ بالبيانات النظيفة.',
+  },
+  en: {
+    name: 'English',
+    native: 'English',
+    isRtl: false,
+    sample: 'Machine learning starts with clean data.',
+  },
+  es: {
+    name: 'Spanish',
+    native: 'Español',
+    isRtl: false,
+    sample: 'El aprendizaje automático empieza con datos limpios.',
+  },
+  fr: {
+    name: 'French',
+    native: 'Français',
+    isRtl: false,
+    sample: 'L’apprentissage automatique commence par des données propres.',
+  },
+  de: {
+    name: 'German',
+    native: 'Deutsch',
+    isRtl: false,
+    sample: 'Maschinelles Lernen beginnt mit sauberen Daten.',
+  },
+  it: {
+    name: 'Italian',
+    native: 'Italiano',
+    isRtl: false,
+    sample: 'L’apprendimento automatico inizia con dati puliti.',
+  },
+  pt: {
+    name: 'Portuguese',
+    native: 'Português',
+    isRtl: false,
+    sample: 'O aprendizado de máquina começa com dados limpos.',
+  },
+  ru: {
+    name: 'Russian',
+    native: 'Русский',
+    isRtl: false,
+    sample: 'Машинное обучение начинается с чистых данных.',
+  },
 } as const;
 
 export type LanguageCode = keyof typeof LANGUAGES;

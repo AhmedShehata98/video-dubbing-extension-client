@@ -114,7 +114,7 @@ export function CaptionCard(props: CaptionCardProps) {
             <p
               dir={LANGUAGES[language].isRtl ? 'rtl' : 'ltr'}
               lang={language}
-              className="font-bold"
+              className="font-bold text-balance"
               style={{ ...clamp, fontSize: settings.fontSize, lineHeight: 1.5 }}
             >
               {caption.text}

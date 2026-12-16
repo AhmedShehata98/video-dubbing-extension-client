@@ -3,6 +3,7 @@ import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
 import { BackHeader, Badge, Loading, Screen } from '@/shared/ui/layout';
+import { VideoFrame } from '@/shared/ui/VideoFrame';
 import { modeLabel, MODE_OPTIONS } from './modes';
 
 /** Stitch 04. */
@@ -27,11 +28,18 @@ export function ModeScreen({ onDone }: { onDone: () => void }) {
               'flex cursor-pointer items-center gap-3 rounded-md border p-3.5 text-left',
               isSelected
                 ? 'border-2 border-primary bg-primary-container text-on-primary-container'
-                : 'border-outline-variant bg-surface hover:border-primary',
+                : 'border-2 border-outline-variant bg-surface hover:border-primary',
             )}
           >
-            <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded bg-surface-mid text-primary">
-              <Icon name={value === 'dubbing' ? 'graphicEq' : 'subtitles'} className="size-7" />
+            {/* Scaled down, so the miniature matches the preview on the home screen. */}
+            <span aria-hidden="true" className="h-14 w-25 shrink-0 overflow-hidden">
+              <span className="block w-75 origin-top-left scale-33">
+                <VideoFrame
+                  language={settings.targetLanguage}
+                  hasCaptions={value !== 'dubbing'}
+                  hasDubbing={value !== 'captions'}
+                />
+              </span>
             </span>
             <span className="flex flex-1 flex-col gap-0.5">
               <span className="flex items-center gap-1.5 text-title-sm">
@@ -42,7 +50,7 @@ export function ModeScreen({ onDone }: { onDone: () => void }) {
             </span>
             <Icon
               name={isSelected ? 'checkCircle' : 'radioUnchecked'}
-              className={cn('size-5.5', isSelected ? 'text-primary' : 'text-outline')}
+              className={cn('size-5.5', isSelected ? 'text-accent' : 'text-outline')}
             />
           </button>
         );

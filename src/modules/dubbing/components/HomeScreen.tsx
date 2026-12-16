@@ -12,9 +12,9 @@ import { sendToBackground } from '@/shared/messaging/send';
 import type { Mode } from '@/shared/messaging/types';
 import { Button, IconButton } from '@/shared/ui/Button';
 import { SegmentedControl } from '@/shared/ui/controls';
-import { Icon } from '@/shared/ui/Icon';
-import { Badge, BrandHeader, Card, Loading, Screen } from '@/shared/ui/layout';
+import { BrandHeader, Loading, Screen } from '@/shared/ui/layout';
 import { UdemyNotice } from '@/shared/ui/UdemyNotice';
+import { VideoFrame } from '@/shared/ui/VideoFrame';
 import type { ActiveTab } from '../hooks/useActiveTab';
 import { useTranscriptCheck, type TranscriptCheck } from '../hooks/useTranscriptCheck';
 import { MODE_OPTIONS } from './modes';
@@ -22,7 +22,7 @@ import { NoTranscriptScreen } from './StatusScreens';
 
 const CHECK_TEXT: Record<Exclude<TranscriptCheck['status'], 'error'>, string> = {
   checking: 'Checking for an English transcript…',
-  ready: 'English transcript detected · Ready',
+  ready: 'English transcript found',
   missing: 'No English transcript',
   skipped: 'The English transcript is fetched when you start',
 };
@@ -98,27 +98,28 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
         </Button>
       }
     >
-      <Card className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <Badge tone={isYouTube ? 'error' : 'primary'} icon="playCircle">
-            {isYouTube ? 'YouTube' : 'Udemy'}
-          </Badge>
-          {tab.duration !== null && (
-            <span className="text-body-sm text-on-surface-variant tabular-nums">
-              {formatTime(tab.duration)}
-            </span>
-          )}
-        </div>
+      <VideoFrame
+        language={targetLanguage}
+        hasCaptions={mode !== 'dubbing'}
+        hasDubbing={mode !== 'captions' && !isDubUnavailable}
+        className="aspect-2/1"
+      />
+
+      <div className="flex flex-col gap-1">
         <h1 className="line-clamp-2 text-headline-md">{tab.title}</h1>
-        <p className="text-body-sm text-on-surface-variant">
-          {check.status === 'error' ? check.message : CHECK_TEXT[check.status]}
+        <p className="flex justify-between gap-3 text-body-sm text-on-surface-variant">
+          <span>{check.status === 'error' ? check.message : CHECK_TEXT[check.status]}</span>
+          <span className="shrink-0 tabular-nums">
+            {isYouTube ? 'YouTube' : 'Udemy'}
+            {tab.duration !== null && `, ${formatTime(tab.duration)}`}
+          </span>
         </p>
-      </Card>
+      </div>
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-label-sm">
           <span>Translation mode</span>
-          <button type="button" className="cursor-pointer text-primary" onClick={onCompareModes}>
+          <button type="button" className="cursor-pointer text-accent" onClick={onCompareModes}>
             Compare modes
           </button>
         </div>
@@ -136,19 +137,12 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
       />
 
       {isDubUnavailable && (
-        <p role="alert" className="rounded-md bg-warning-container p-3 text-body-sm">
+        <p
+          role="alert"
+          className="rounded-md bg-warning-container p-3 text-body-sm text-on-warning-container"
+        >
           Dubbing is only available in Arabic. Choose Captions or Arabic.
         </p>
-      )}
-      {!isDubUnavailable && mode !== 'captions' && settings.isOriginalLowered && (
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="flex cursor-pointer items-center justify-between rounded-md bg-primary-container px-3.5 py-2.5 text-body-sm text-on-primary-container"
-        >
-          Dubbing lowers original audio to {settings.originalVolume}%
-          <Icon name="tune" className="size-4.5 text-primary" />
-        </button>
       )}
     </Screen>
   );
@@ -173,7 +167,7 @@ function LanguageSelect({ value, onChange }: LanguageSelectProps) {
       >
         {TARGET_LANGUAGES.map((code) => (
           <option key={code} value={code}>
-            {LANGUAGES[code].flag} {LANGUAGES[code].name} ({LANGUAGES[code].native})
+            {LANGUAGES[code].name} ({LANGUAGES[code].native})
           </option>
         ))}
       </select>

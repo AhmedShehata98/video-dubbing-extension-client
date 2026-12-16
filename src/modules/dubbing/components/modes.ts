@@ -17,3 +17,8 @@ export const MODE_OPTIONS: readonly { value: Mode; label: string; description: s
 export function modeLabel(mode: Mode): string {
   return MODE_OPTIONS.find((option) => option.value === mode)?.label ?? mode;
 }
+
+/** For phrases such as "Arabic captions and dubbing". */
+export function modeSummary(mode: Mode): string {
+  return mode === 'both' ? 'captions and dubbing' : mode;
+}

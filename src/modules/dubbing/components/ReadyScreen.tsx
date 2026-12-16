@@ -5,7 +5,7 @@ import type { Job } from '@/shared/messaging/types';
 import { Button } from '@/shared/ui/Button';
 import { Badge, BrandHeader, Card, Screen, Status } from '@/shared/ui/layout';
 import { DubExport } from './DubExport';
-import { modeLabel } from './modes';
+import { modeSummary } from './modes';
 
 interface ReadyScreenProps {
   tabId: number;
@@ -54,7 +54,7 @@ export function ReadyScreen({ tabId, job }: ReadyScreenProps) {
       />
       <Card className="flex items-center justify-between text-left">
         <span className="text-body-sm text-on-surface-variant">
-          {voice ? `Voice: ${voice}` : modeLabel(input.mode)} · {language}
+          {voice ? `${language}, voice ${voice}` : `${language} ${modeSummary(input.mode)}`}
         </span>
         <span className="text-label-sm text-secondary">
           {reused ? `${reused} saved step(s) reused` : '100% complete'}
