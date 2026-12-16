@@ -1,3 +1,5 @@
+import { startJobRunner } from '@/modules/dubbing';
+
 export default defineBackground(() => {
-  console.log('Hello background!', { id: browser.runtime.id });
+  startJobRunner();
 });
