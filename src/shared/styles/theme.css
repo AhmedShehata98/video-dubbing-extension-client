@@ -1,0 +1,129 @@
+/* Tokens from Stitch project 9332056754847702094. Sizes are px because host pages
+   (YouTube) change the root font size, which would shrink rem units in the overlay. */
+:root,
+:host {
+  --c-primary: #4f46e5;
+  --c-on-primary: #ffffff;
+  --c-primary-container: #eef2ff;
+  --c-on-primary-container: #312e81;
+  --c-secondary: #0f766e;
+  --c-secondary-container: #ccfbf1;
+  --c-on-secondary-container: #134e4a;
+  --c-warning-container: #fef3c7;
+  --c-on-warning-container: #92400e;
+  --c-error: #dc2626;
+  --c-error-container: #fee2e2;
+  --c-on-error-container: #991b1b;
+  --c-surface: #ffffff;
+  --c-surface-low: #f8fafc;
+  --c-surface-mid: #f1f5f9;
+  --c-surface-high: #e2e8f0;
+  --c-on-surface: #0f172a;
+  --c-on-surface-variant: #475569;
+  --c-outline: #64748b;
+  --c-outline-variant: #cbd5e1;
+  --c-inverse-surface: #1e293b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  :host {
+    --c-primary-container: #312e81;
+    --c-on-primary-container: #e0e7ff;
+    --c-secondary: #14b8a6;
+    --c-secondary-container: #134e4a;
+    --c-on-secondary-container: #ccfbf1;
+    --c-warning-container: #451a03;
+    --c-on-warning-container: #fde68a;
+    --c-error: #f87171;
+    --c-error-container: #7f1d1d;
+    --c-on-error-container: #fecaca;
+    --c-surface: #151823;
+    --c-surface-low: #1b1f2e;
+    --c-surface-mid: #23283b;
+    --c-surface-high: #2e344c;
+    --c-on-surface: #f1f5f9;
+    --c-on-surface-variant: #94a3b8;
+    --c-outline: #738296;
+    --c-outline-variant: #334155;
+    --c-inverse-surface: #f1f5f9;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-primary-container: var(--c-primary-container);
+  --color-on-primary-container: var(--c-on-primary-container);
+  --color-secondary: var(--c-secondary);
+  --color-secondary-container: var(--c-secondary-container);
+  --color-on-secondary-container: var(--c-on-secondary-container);
+  --color-warning-container: var(--c-warning-container);
+  --color-on-warning-container: var(--c-on-warning-container);
+  --color-error: var(--c-error);
+  --color-error-container: var(--c-error-container);
+  --color-on-error-container: var(--c-on-error-container);
+  --color-surface: var(--c-surface);
+  --color-surface-low: var(--c-surface-low);
+  --color-surface-mid: var(--c-surface-mid);
+  --color-surface-high: var(--c-surface-high);
+  --color-on-surface: var(--c-on-surface);
+  --color-on-surface-variant: var(--c-on-surface-variant);
+  --color-outline: var(--c-outline);
+  --color-outline-variant: var(--c-outline-variant);
+  --color-inverse-surface: var(--c-inverse-surface);
+}
+
+@theme {
+  --color-success: #14b8a6;
+  --color-warning: #f59e0b;
+  --color-on-warning: #451a03;
+  --color-scrim: #000000;
+
+  --spacing: 4px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+
+  --text-display-sm: 24px;
+  --text-display-sm--line-height: 32px;
+  --text-display-sm--letter-spacing: -0.4px;
+  --text-display-sm--font-weight: 700;
+  --text-headline-lg: 20px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--letter-spacing: -0.3px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 16px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.1px;
+  --text-label-sm--font-weight: 500;
+
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+
+  @keyframes indeterminate {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(350%);
+    }
+  }
+}
