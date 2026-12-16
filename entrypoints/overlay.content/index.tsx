@@ -16,7 +16,7 @@ export default defineContentScript({
       const video = findVideo();
       const player = video && findPlayer(video);
       // The site replaces its player on navigation, taking the overlay with it.
-      if (!player || host === player && player.isConnected) return;
+      if (!player || (host === player && player.isConnected)) return;
       unmount?.();
       host = player;
       if (getComputedStyle(player).position === 'static') player.style.position = 'relative';

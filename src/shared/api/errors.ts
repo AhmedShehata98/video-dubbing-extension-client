@@ -31,7 +31,11 @@ export function parseErrorBody(status: number, body: unknown): ApiErrorInfo {
     const messages = detail.flatMap((item) =>
       isRecord(item) && typeof item.msg === 'string' ? [item.msg] : [],
     );
-    return { ...fallback, code: 'invalid_request', message: messages.join('; ') || fallback.message };
+    return {
+      ...fallback,
+      code: 'invalid_request',
+      message: messages.join('; ') || fallback.message,
+    };
   }
 
   if (!isRecord(detail)) return fallback;

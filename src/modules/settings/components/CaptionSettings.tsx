@@ -80,7 +80,9 @@ export function CaptionSettings({ settings, change }: CaptionSettingsProps) {
           التعلم الآلي يبدأ بالبيانات النظيفة.
         </p>
         {settings.isOriginalLineShown && (
-          <p className="text-body-sm text-on-primary/75">Machine learning starts with clean data.</p>
+          <p className="text-body-sm text-on-primary/75">
+            Machine learning starts with clean data.
+          </p>
         )}
       </div>
       <UdemyNotice />

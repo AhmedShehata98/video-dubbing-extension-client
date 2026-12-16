@@ -29,10 +29,34 @@ import warning from '@material-symbols/svg-400/outlined/warning.svg?raw';
 import { cn } from '@/shared/lib/cn';
 
 const ICONS = {
-  arrowBack, arrowForward, autoAwesome, checkCircle, close, cloudOff, download, dragIndicator,
-  graphicEq, info, minimize, movie, pause, playArrow, playCircle, radioChecked, radioUnchecked,
-  recordVoice, refresh, settings, stop, subtitles, subtitlesOff, sync, syncProblem, translate,
-  tune, warning,
+  arrowBack,
+  arrowForward,
+  autoAwesome,
+  checkCircle,
+  close,
+  cloudOff,
+  download,
+  dragIndicator,
+  graphicEq,
+  info,
+  minimize,
+  movie,
+  pause,
+  playArrow,
+  playCircle,
+  radioChecked,
+  radioUnchecked,
+  recordVoice,
+  refresh,
+  settings,
+  stop,
+  subtitles,
+  subtitlesOff,
+  sync,
+  syncProblem,
+  translate,
+  tune,
+  warning,
 };
 
 export type IconName = keyof typeof ICONS;

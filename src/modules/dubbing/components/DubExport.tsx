@@ -4,9 +4,7 @@ import { Button } from '@/shared/ui/Button';
 import { loadDubTrack } from '../services/preview';
 
 type State =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; url: string };
+  { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; url: string };
 
 function toFileName(title: string): string {
   return `${title.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'dubbing'}.wav`;

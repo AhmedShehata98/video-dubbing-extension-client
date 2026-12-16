@@ -43,9 +43,7 @@ export async function runPipeline(
   body: PipelineRequest,
   options: { signal: AbortSignal; udemyToken?: string },
 ): Promise<PipelineResult> {
-  const headers = options.udemyToken
-    ? { 'X-Udemy-Access-Token': options.udemyToken }
-    : undefined;
+  const headers = options.udemyToken ? { 'X-Udemy-Access-Token': options.udemyToken } : undefined;
   const response = await request<{ data: PipelineResult }>(
     '/pipeline',
     postJson(body, options.signal, headers),
@@ -76,7 +74,10 @@ export function fetchYouTubeLanguages(
   url: string,
   signal: AbortSignal,
 ): Promise<TranscriptLanguage[]> {
-  return request<TranscriptLanguage[]>(`/transcript/youtube/languages?url=${encodeURIComponent(url)}`, {
-    signal,
-  });
+  return request<TranscriptLanguage[]>(
+    `/transcript/youtube/languages?url=${encodeURIComponent(url)}`,
+    {
+      signal,
+    },
+  );
 }

@@ -21,9 +21,7 @@ export function JobScreen({ tab, onOpenSettings, onCompareModes }: JobScreenProp
 
   if (job === undefined) return <Loading label="Loading" />;
   if (job === null) {
-    return (
-      <HomeScreen tab={tab} onOpenSettings={onOpenSettings} onCompareModes={onCompareModes} />
-    );
+    return <HomeScreen tab={tab} onOpenSettings={onOpenSettings} onCompareModes={onCompareModes} />;
   }
   if (job.status === 'processing') return <ProcessingScreen tabId={tab.id} input={job.input} />;
   if (job.status === 'error') {

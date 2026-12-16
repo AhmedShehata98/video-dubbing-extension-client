@@ -22,7 +22,7 @@ export function decodeWav(bytes: Uint8Array): Pcm {
   }
 
   let sampleRate = 0;
-  for (let offset = 12; offset + 8 <= bytes.byteLength; ) {
+  for (let offset = 12; offset + 8 <= bytes.byteLength;) {
     const id = ascii(view, offset, 4);
     const size = view.getUint32(offset + 4, true);
     const body = offset + 8;

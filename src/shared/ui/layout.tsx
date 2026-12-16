@@ -90,7 +90,10 @@ export function Badge({ tone = 'primary', icon, children }: BadgeProps) {
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div
-      className={cn('w-full rounded-md border border-outline-variant bg-surface-low p-3.5', className)}
+      className={cn(
+        'w-full rounded-md border border-outline-variant bg-surface-low p-3.5',
+        className,
+      )}
     >
       {children}
     </div>

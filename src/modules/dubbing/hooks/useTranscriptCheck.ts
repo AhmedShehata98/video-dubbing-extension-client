@@ -4,8 +4,7 @@ import { toErrorInfo } from '@/shared/api/errors';
 import { SOURCE_LANGUAGE } from '@/shared/lib/languages';
 
 export type TranscriptCheck =
-  | { status: 'checking' | 'ready' | 'missing' | 'skipped' }
-  | { status: 'error'; message: string };
+  { status: 'checking' | 'ready' | 'missing' | 'skipped' } | { status: 'error'; message: string };
 
 /** YouTube only: the server cannot list Udemy captions without the token. */
 export function useTranscriptCheck(url: string, isYouTube: boolean): TranscriptCheck {

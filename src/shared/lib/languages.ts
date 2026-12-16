@@ -18,15 +18,7 @@ export const SOURCE_LANGUAGE: LanguageCode = 'en';
 /** The only TTS model is Arabic, and /tts/models does not report a language. */
 export const DUBBING_LANGUAGES: readonly LanguageCode[] = ['ar'];
 
-export const TARGET_LANGUAGES: readonly LanguageCode[] = [
-  'ar',
-  'es',
-  'fr',
-  'de',
-  'it',
-  'pt',
-  'ru',
-];
+export const TARGET_LANGUAGES: readonly LanguageCode[] = ['ar', 'es', 'fr', 'de', 'it', 'pt', 'ru'];
 
 export function isLanguageCode(value: string): value is LanguageCode {
   return value in LANGUAGES;
