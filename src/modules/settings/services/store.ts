@@ -4,11 +4,22 @@ import type { Mode } from '@/shared/messaging/types';
 
 export type CaptionPosition = 'top' | 'bottom' | 'draggable';
 
+/** Built-in runs a model inside the API server; local calls a TTS server on this machine. */
+export type TtsSource = 'builtin' | 'local';
+
+export interface LocalTts {
+  baseUrl: string;
+  voice: string;
+  model: string;
+}
+
 export interface Settings {
   mode: Mode;
   targetLanguage: LanguageCode;
+  ttsSource: TtsSource;
   /** null means the model's first voice. */
   voice: string | null;
+  localTts: LocalTts;
   dubVolume: number;
   originalVolume: number;
   isOriginalLowered: boolean;
@@ -24,7 +35,9 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'both',
   targetLanguage: 'ar',
+  ttsSource: 'builtin',
   voice: null,
+  localTts: { baseUrl: 'http://localhost:8880', voice: '', model: 'tts-1' },
   dubVolume: 100,
   originalVolume: 15,
   isOriginalLowered: true,

@@ -6,6 +6,7 @@ import type {
   PipelineStep,
   TranscriptLanguage,
   TtsModel,
+  TtsProvider,
 } from './types';
 
 const SAMPLE_TEXT = 'مَرْحَبًا. هٰذَا مِثَالٌ لِلصَّوْتِ.';
@@ -73,12 +74,13 @@ export function fetchTtsModels(signal: AbortSignal): Promise<TtsModel[]> {
   return request<TtsModel[]>('/tts/models?load=true', { signal });
 }
 
+/** Pass `provider` to synthesize with a local TTS server instead of `model`. */
 export async function fetchVoiceSample(
-  model: string,
   voice: string,
+  source: { model: string } | { provider: TtsProvider },
   signal: AbortSignal,
 ): Promise<string> {
-  const body = { model, voice, segments: [{ text: SAMPLE_TEXT, start: 0, end: 4 }] };
+  const body = { ...source, voice, segments: [{ text: SAMPLE_TEXT, start: 0, end: 4 }] };
   const response = await request<{ data: { segments: { audio_base64: string }[] } }>(
     '/tts',
     postJson(body, signal),

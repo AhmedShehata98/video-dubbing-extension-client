@@ -13,7 +13,12 @@ export function errorCopy(code: string): ErrorCopy {
     case 'translation_failed':
       return { icon: 'cloudOff', title: 'Translation failed', canRetry: true };
     case 'tts_failed':
-      return { icon: 'graphicEq', title: 'Dubbing failed', canRetry: true };
+      return {
+        icon: 'graphicEq',
+        title: 'Dubbing failed',
+        hint: 'With a local TTS server, check that it is running and knows the voice ID.',
+        canRetry: true,
+      };
     case 'missing_credentials':
       return {
         icon: 'warning',

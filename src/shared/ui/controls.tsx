@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { SpecLabel } from './SpecLabel';
 
@@ -106,5 +107,51 @@ export function Toggle({ label, isOn, onChange }: ToggleProps) {
         />
       </button>
     </label>
+  );
+}
+
+interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+}
+
+export function TextField({ label, value, onChange, placeholder, hint, error }: TextFieldProps) {
+  const id = useId();
+  const noteId = `${id}-note`;
+  const note = error ?? hint;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id}>
+        <SpecLabel>{label}</SpecLabel>
+      </label>
+      <input
+        id={id}
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        spellCheck={false}
+        autoComplete="off"
+        aria-invalid={Boolean(error)}
+        aria-describedby={note ? noteId : undefined}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          'min-h-11 border bg-surface-low px-3 font-mono text-body-sm text-on-surface outline-none transition-colors duration-150',
+          'placeholder:text-on-surface-variant focus:border-highlight',
+          error ? 'border-error' : 'border-outline-variant',
+        )}
+      />
+      {note && (
+        <p
+          id={noteId}
+          className={cn('text-body-sm', error ? 'text-error' : 'text-on-surface-variant')}
+        >
+          {note}
+        </p>
+      )}
+    </div>
   );
 }

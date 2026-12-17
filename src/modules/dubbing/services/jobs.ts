@@ -41,7 +41,15 @@ async function buildRequest(input: JobInput, signal: AbortSignal): Promise<Pipel
     refresh: input.refresh,
   };
   if (input.mode === 'captions') return { ...base, until: 'translate' };
-  const { voice } = await getSettings();
+  const { ttsSource, voice, localTts } = await getSettings();
+  if (ttsSource === 'local') {
+    return {
+      ...base,
+      until: 'dub',
+      voice: localTts.voice,
+      tts_provider: { base_url: localTts.baseUrl, model: localTts.model },
+    };
+  }
   return { ...base, until: 'dub', voice: await resolveVoice(voice, signal) };
 }
 

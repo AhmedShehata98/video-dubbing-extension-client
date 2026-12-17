@@ -79,7 +79,7 @@ export function useVoices() {
     sample.current = current;
     report(current, 'loading');
     try {
-      const base64 = await fetchVoiceSample(model, voice, current.controller.signal);
+      const base64 = await fetchVoiceSample(voice, { model }, current.controller.signal);
       if (sample.current !== current) return;
       current.url = URL.createObjectURL(wavBlob(base64));
       const audio = new Audio(current.url);

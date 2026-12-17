@@ -53,7 +53,9 @@ function pipeline(request) {
       translation: { segments: timed(['تتعلم الشبكات العصبية الأنماط من البيانات.']) },
       tts: dub
         ? {
-            model: 'tiny-voca-arabic-v2.1',
+            model: request.tts_provider
+              ? `local:${request.tts_provider.model}`
+              : 'tiny-voca-arabic-v2.1',
             voice: request.voice,
             sample_rate: 24000,
             format: 'wav',

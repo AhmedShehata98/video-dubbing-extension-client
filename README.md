@@ -19,6 +19,14 @@ the API in `../server`.
 For slow or failing requests, run `node scripts/mock-api.mjs` and build with
 `WXT_API_BASE_URL=http://localhost:8765`.
 
+## Local TTS server
+
+Settings, Dubbing, "Local server" dubs with a TTS server on this computer that speaks the
+OpenAI speech API (for example Kokoro-FastAPI). Enter its URL (`localhost` or `127.0.0.1`
+only), a voice ID and, if the server needs one, a model name, then Save. The API server
+calls it, so the extension needs no extra permission. Its voice must speak Arabic.
+Choose "Built-in" to go back to the server's own model.
+
 ## Udemy token
 
 To fetch a Udemy transcript the extension reads the `access_token` cookie, after the user

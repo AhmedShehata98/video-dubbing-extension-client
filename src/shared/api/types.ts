@@ -6,12 +6,19 @@ export interface TimedText {
   duration: number;
 }
 
+/** A TTS server on this machine that speaks the OpenAI speech API. */
+export interface TtsProvider {
+  base_url: string;
+  model: string;
+}
+
 export interface PipelineRequest {
   url: string;
   source_lang: LanguageCode;
   target_lang: LanguageCode;
   until: 'translate' | 'dub';
   voice?: string;
+  tts_provider?: TtsProvider;
   refresh?: boolean;
   /** Lets the client ask which step this run is on. */
   job_id?: string;
