@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_PORT ?? 8765);
 let behaviour = { delayMs: 500, fail: null };
+const progress = new Map();
 
 function wav(seconds, rate = 24000) {
   const samples = Math.round(seconds * rate);
@@ -116,13 +117,21 @@ createServer(async (request, response) => {
   if (pathname === '/transcript/youtube/languages') {
     return send(200, [{ name: 'English', code: 'en', is_generated: false }]);
   }
+  if (pathname.startsWith('/pipeline/progress/')) {
+    return send(200, { step: progress.get(pathname.split('/').pop()) ?? null });
+  }
   if (pathname === '/pipeline') {
     const isUdemy = body.url.includes('udemy.com');
     if (isUdemy && !request.headers['x-udemy-access-token']) {
       const message = 'X-Udemy-Access-Token header is required';
       return send(401, { detail: { code: 'missing_credentials', message } });
     }
-    await new Promise((resolve) => setTimeout(resolve, behaviour.delayMs));
+    const steps = ['transcript', 'translation', ...(body.until === 'dub' ? ['tts'] : [])];
+    for (const step of steps) {
+      progress.set(body.job_id, step);
+      await new Promise((resolve) => setTimeout(resolve, behaviour.delayMs / steps.length));
+    }
+    progress.delete(body.job_id);
     return behaviour.fail ? send(502, failure(behaviour.fail)) : send(200, pipeline(body));
   }
   return send(404, { detail: 'Not Found' });

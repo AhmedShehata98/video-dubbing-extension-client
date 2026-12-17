@@ -13,6 +13,8 @@ export interface PipelineRequest {
   until: 'translate' | 'dub';
   voice?: string;
   refresh?: boolean;
+  /** Lets the client ask which step this run is on. */
+  job_id?: string;
 }
 
 export type PipelineStep = 'transcript' | 'translation' | 'tts';

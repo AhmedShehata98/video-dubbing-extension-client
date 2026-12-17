@@ -1,6 +1,12 @@
 /** The only module that talks to the server. */
 import { ApiError, parseErrorBody } from './errors';
-import type { PipelineRequest, PipelineResult, TranscriptLanguage, TtsModel } from './types';
+import type {
+  PipelineRequest,
+  PipelineResult,
+  PipelineStep,
+  TranscriptLanguage,
+  TtsModel,
+} from './types';
 
 const SAMPLE_TEXT = 'مَرْحَبًا. هٰذَا مِثَالٌ لِلصَّوْتِ.';
 
@@ -49,6 +55,18 @@ export async function runPipeline(
     postJson(body, options.signal, headers),
   );
   return response.data;
+}
+
+/** `null` until the server starts computing a step. */
+export async function fetchPipelineStep(
+  jobId: string,
+  signal: AbortSignal,
+): Promise<PipelineStep | null> {
+  const response = await request<{ step: PipelineStep | null }>(
+    `/pipeline/progress/${encodeURIComponent(jobId)}`,
+    { signal },
+  );
+  return response.step;
 }
 
 export function fetchTtsModels(signal: AbortSignal): Promise<TtsModel[]> {

@@ -8,6 +8,7 @@ import { isSameVideo, parseVideoUrl } from '@/shared/lib/platform';
 import { sendToTab } from '@/shared/messaging/send';
 import type { BackgroundMessage, JobInput } from '@/shared/messaging/types';
 import { jobItem, listJobTabs } from '@/shared/storage/jobs';
+import { watchSteps } from './progress';
 import { readUdemyToken } from './udemy';
 
 const KEEP_ALIVE_MS = 20_000;
@@ -74,11 +75,20 @@ async function startJob(tabId: number, input: JobInput): Promise<void> {
       throw new Error('Reload the video page, then try again.');
     });
 
-    const request = await buildRequest(input, controller.signal);
+    const jobId = crypto.randomUUID();
+    const request = { ...(await buildRequest(input, controller.signal)), job_id: jobId };
+    const udemyToken = await udemyTokenFor(input.url);
+
+    const answered = new AbortController();
+    void watchSteps(jobId, answered.signal, async (currentStep) => {
+      // A cancelled or replaced job must not be written back.
+      if (isStale()) return;
+      await job.setValue({ status: 'processing', input, currentStep });
+    });
     const result = await runPipeline(request, {
       signal: controller.signal,
-      udemyToken: await udemyTokenFor(input.url),
-    });
+      udemyToken,
+    }).finally(() => answered.abort());
     if (isStale()) return;
 
     await sendToTab(tabId, { type: 'overlay/load', input, result });

@@ -1,4 +1,4 @@
-import type { ApiErrorInfo, PipelineResult, StepStatus } from '@/shared/api/types';
+import type { ApiErrorInfo, PipelineResult, PipelineStep, StepStatus } from '@/shared/api/types';
 import type { LanguageCode } from '@/shared/lib/languages';
 
 export type Mode = 'captions' | 'dubbing' | 'both';
@@ -12,7 +12,7 @@ export interface JobInput {
 }
 
 export type Job =
-  | { status: 'processing'; input: JobInput }
+  | { status: 'processing'; input: JobInput; currentStep?: PipelineStep }
   | {
       status: 'success';
       input: JobInput;
