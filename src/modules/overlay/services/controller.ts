@@ -88,6 +88,8 @@ export function createController(onActivate: () => void) {
     player?.dispose();
     ducker.restore();
     unwatch?.();
+    // The next load has to subscribe again.
+    unwatch = undefined;
     player = null;
     result = null;
     dubTime = null;
