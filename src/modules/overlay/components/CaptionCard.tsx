@@ -73,7 +73,7 @@ export function CaptionCard(props: CaptionCardProps) {
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className={`pointer-events-auto absolute right-4 ${anchor} flex cursor-pointer items-center gap-2 border border-highlight/70 bg-scrim/75 px-3 py-1.5 font-mono text-spec text-on-primary uppercase`}
+        className={`pointer-events-auto absolute right-4 ${anchor} flex cursor-pointer items-center gap-2 animate-fade-in border border-highlight/70 bg-scrim/75 px-3 py-1.5 font-mono text-spec text-on-primary uppercase`}
       >
         <Icon name="subtitles" className="size-4" />
         {LANGUAGES[language].name} captions
@@ -87,11 +87,11 @@ export function CaptionCard(props: CaptionCardProps) {
       style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
     >
       <div
-        className="group pointer-events-auto relative max-w-3xl border border-highlight/70 px-4 py-2.5 text-center text-on-primary"
+        className="group pointer-events-auto relative max-w-3xl animate-fade-in border border-highlight/70 px-4 py-2.5 text-center text-on-primary"
         style={{ backgroundColor: `rgb(0 0 0 / ${settings.backgroundOpacity}%)` }}
       >
         {/* Controls appear on hover or keyboard focus. */}
-        <div className="absolute inset-x-0 bottom-full mb-1 flex items-center justify-between gap-3 border border-highlight/70 bg-scrim/80 px-2 py-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+        <div className="absolute bottom-full left-1/2 mb-1 flex w-max min-w-full -translate-x-1/2 items-center justify-between gap-3 border border-highlight/70 bg-scrim/80 px-2 py-1 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
           <span
             className={`flex touch-none items-center gap-1.5 font-mono text-spec text-accent uppercase ${isDraggable ? 'cursor-move' : ''}`}
             {...handlers}

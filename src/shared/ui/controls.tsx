@@ -10,12 +10,22 @@ interface SegmentedProps<T extends string> {
 
 export function SegmentedControl<T extends string>(props: SegmentedProps<T>) {
   const { label, options, value, onChange } = props;
+  const selected = options.findIndex((option) => option.value === value);
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid auto-cols-fr grid-flow-col gap-1 border border-outline bg-surface-mid p-1"
+      className="relative grid auto-cols-fr grid-flow-col gap-1 border border-outline bg-surface-mid p-1"
     >
+      {/* One marker for all options, so it can slide to the chosen one. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-1 left-1 border border-highlight bg-primary transition-transform duration-200 ease-out"
+        style={{
+          width: `calc((100% - ${8 + (options.length - 1) * 4}px) / ${options.length})`,
+          transform: `translateX(calc(${selected * 100}% + ${selected * 4}px))`,
+        }}
+      />
       {options.map((option) => (
         <button
           key={option.value}
@@ -24,10 +34,10 @@ export function SegmentedControl<T extends string>(props: SegmentedProps<T>) {
           aria-checked={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'min-h-9 cursor-pointer border px-2 text-label-sm',
+            'relative min-h-9 cursor-pointer px-2 text-label-sm transition-colors duration-200',
             option.value === value
-              ? 'border-highlight bg-primary font-semibold text-on-primary'
-              : 'border-transparent text-on-surface-variant hover:text-on-surface',
+              ? 'font-semibold text-on-primary'
+              : 'text-on-surface-variant hover:text-on-surface',
           )}
         >
           {option.label}
@@ -84,11 +94,16 @@ export function Toggle({ label, isOn, onChange }: ToggleProps) {
         aria-checked={isOn}
         onClick={() => onChange(!isOn)}
         className={cn(
-          'inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border p-0.5',
+          'inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border p-0.5 transition-colors duration-200',
           isOn ? 'border-highlight bg-primary' : 'border-outline bg-surface-mid',
         )}
       >
-        <span className={cn('size-4.5', isOn ? 'translate-x-5 bg-on-primary' : 'bg-label')} />
+        <span
+          className={cn(
+            'size-4.5 transition duration-200 ease-out',
+            isOn ? 'translate-x-5 bg-on-primary' : 'bg-label',
+          )}
+        />
       </button>
     </label>
   );

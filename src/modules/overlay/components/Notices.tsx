@@ -3,7 +3,7 @@ import type { ApiErrorInfo } from '@/shared/api/types';
 import { Icon } from '@/shared/ui/Icon';
 
 const CARD =
-  'pointer-events-auto absolute bottom-16 left-1/2 w-96 max-w-full -translate-x-1/2 border border-highlight/70 bg-scrim/80 p-4 text-on-primary';
+  'pointer-events-auto absolute bottom-16 left-1/2 w-96 max-w-full -translate-x-1/2 animate-fade-in border border-highlight/70 bg-scrim/80 p-4 text-on-primary';
 
 /** Stitch 22. */
 export function CaptionSkeleton({ language }: { language: string }) {

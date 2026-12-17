@@ -18,7 +18,7 @@ interface PlayerChipProps {
 export function PlayerChip(props: PlayerChipProps) {
   const { code, isDubbingOn, dubVolume, originalVolume, isCaptionHidden } = props;
   return (
-    <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 border border-highlight/70 bg-scrim/80 px-3 py-1.5 text-on-primary">
+    <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 animate-fade-in border border-highlight/70 bg-scrim/80 px-3 py-1.5 text-on-primary">
       <span className="inline-flex items-center gap-1.5 font-mono text-spec font-bold">
         <span className={cn('size-2', isDubbingOn ? 'bg-secondary' : 'bg-outline')} />
         {code.toUpperCase()} dub
@@ -30,11 +30,16 @@ export function PlayerChip(props: PlayerChipProps) {
         aria-label="Toggle dubbing"
         onClick={props.onToggle}
         className={cn(
-          'inline-flex h-4 w-8 cursor-pointer items-center border p-px',
+          'inline-flex h-4 w-8 cursor-pointer items-center border p-px transition-colors duration-200',
           isDubbingOn ? 'border-highlight bg-primary' : 'border-outline bg-surface-mid',
         )}
       >
-        <span className={cn('size-3', isDubbingOn ? 'translate-x-4 bg-on-primary' : 'bg-label')} />
+        <span
+          className={cn(
+            'size-3 transition duration-200 ease-out',
+            isDubbingOn ? 'translate-x-4 bg-on-primary' : 'bg-label',
+          )}
+        />
       </button>
       <span className="h-3.5 w-px bg-on-primary/25" />
       <VolumeControl

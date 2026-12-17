@@ -19,7 +19,7 @@ export function Screen({ header, footer, children, isCentered }: ScreenProps) {
       {header}
       <main
         className={cn(
-          'flex flex-1 flex-col gap-4 py-4',
+          'flex flex-1 animate-screen-in flex-col gap-4 py-4',
           isCentered && 'items-center justify-center text-center',
         )}
       >

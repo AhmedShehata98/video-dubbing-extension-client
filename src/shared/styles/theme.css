@@ -47,6 +47,7 @@
   *::after {
     animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
   }
 }
 
@@ -123,6 +124,24 @@
   --text-label-sm--font-weight: 500;
 
   --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+
+  /* A screen slides in as it replaces the previous one. */
+  --animate-screen-in: screen-in 220ms cubic-bezier(0.2, 0, 0, 1);
+  /* Opacity only, so it does not fight the transforms that position overlay cards. */
+  --animate-fade-in: fade-in 180ms ease-out;
+
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes indeterminate {
     from {
