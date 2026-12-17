@@ -6,6 +6,7 @@ class FakeAudio {
   static last: FakeAudio;
   currentTime = 0;
   playbackRate = 1;
+  volume = 1;
   paused = true;
   ended = false;
   private url = '';
@@ -149,5 +150,15 @@ describe('DubPlayer', () => {
     player.sync(videoAt(SECOND_START + 1.5), true);
 
     expect(FakeAudio.last.currentTime).toBeCloseTo(1.5);
+  });
+});
+
+describe('DubPlayer volume', () => {
+  it('sets the voice-over volume and keeps it on the next clip', () => {
+    const player = new DubPlayer(queued);
+    player.setVolume(40);
+    player.sync(videoAt(0), true);
+    player.sync(videoAt(SECOND_START), true);
+    expect(FakeAudio.last.volume).toBe(0.4);
   });
 });

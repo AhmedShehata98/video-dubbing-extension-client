@@ -1,19 +1,22 @@
 import { cn } from '@/shared/lib/cn';
-import { Icon } from '@/shared/ui/Icon';
+import { Icon, type IconName } from '@/shared/ui/Icon';
 
 interface PlayerChipProps {
   code: string;
   isDubbingOn: boolean;
-  volume: number;
+  dubVolume: number;
+  /** null when the original audio is not being lowered. */
+  originalVolume: number | null;
   isCaptionHidden: boolean;
   onToggle: () => void;
-  onVolumeChange: (volume: number) => void;
+  onDubVolumeChange: (volume: number) => void;
+  onOriginalVolumeChange: (volume: number) => void;
   onShowCaptions: () => void;
 }
 
 /** Stitch 20, floated above the player bar rather than inserted into the site's controls. */
 export function PlayerChip(props: PlayerChipProps) {
-  const { code, isDubbingOn, volume, isCaptionHidden } = props;
+  const { code, isDubbingOn, dubVolume, originalVolume, isCaptionHidden } = props;
   return (
     <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 border border-highlight/70 bg-scrim/80 px-3 py-1.5 text-on-primary">
       <span className="inline-flex items-center gap-1.5 font-mono text-spec font-bold">
@@ -34,19 +37,20 @@ export function PlayerChip(props: PlayerChipProps) {
         <span className={cn('size-3', isDubbingOn ? 'translate-x-4 bg-on-primary' : 'bg-label')} />
       </button>
       <span className="h-3.5 w-px bg-on-primary/25" />
-      <label className="flex items-center gap-1.5" title="Original audio volume">
-        <Icon name="recordVoice" className="size-3.5" />
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={volume}
-          aria-label="Original audio volume"
-          onChange={(event) => props.onVolumeChange(Number(event.target.value))}
-          className="bp-range w-16"
+      <VolumeControl
+        icon="recordVoice"
+        label="Dubbed voice volume"
+        value={dubVolume}
+        onChange={props.onDubVolumeChange}
+      />
+      {originalVolume !== null && (
+        <VolumeControl
+          icon="movie"
+          label="Original audio volume"
+          value={originalVolume}
+          onChange={props.onOriginalVolumeChange}
         />
-        <span className="font-mono text-spec tabular-nums">{volume}%</span>
-      </label>
+      )}
       {isCaptionHidden && (
         <button
           type="button"
@@ -58,5 +62,30 @@ export function PlayerChip(props: PlayerChipProps) {
         </button>
       )}
     </div>
+  );
+}
+
+interface VolumeControlProps {
+  icon: IconName;
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}
+
+function VolumeControl({ icon, label, value, onChange }: VolumeControlProps) {
+  return (
+    <label className="flex items-center gap-1.5" title={label}>
+      <Icon name={icon} className="size-3.5" />
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={value}
+        aria-label={label}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="bp-range w-16"
+      />
+      <span className="w-8 font-mono text-spec tabular-nums">{value}%</span>
+    </label>
   );
 }

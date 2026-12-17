@@ -9,6 +9,7 @@ export interface Settings {
   targetLanguage: LanguageCode;
   /** null means the model's first voice. */
   voice: string | null;
+  dubVolume: number;
   originalVolume: number;
   isOriginalLowered: boolean;
   fontSize: number;
@@ -24,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'both',
   targetLanguage: 'ar',
   voice: null,
+  dubVolume: 100,
   originalVolume: 15,
   isOriginalLowered: true,
   fontSize: 18,

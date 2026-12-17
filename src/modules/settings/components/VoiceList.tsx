@@ -9,7 +9,7 @@ interface VoiceListProps {
 }
 
 export function VoiceList({ selected, onSelect }: VoiceListProps) {
-  const { state, retry, playSample, sampling, sampleError } = useVoices();
+  const { state, retry, toggleSample, sample, sampleError } = useVoices();
 
   if (state.status === 'loading') {
     return (
@@ -42,6 +42,8 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
       <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
         {state.voices.map((voice) => {
           const isSelected = voice === active;
+          const status = sample?.voice === voice ? sample.status : null;
+          const isPlaying = status === 'playing';
           return (
             <li
               key={voice}
@@ -71,18 +73,18 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Play ${voice} sample`}
-                disabled={sampling === voice}
-                onClick={() => void playSample(voice)}
+                aria-label={`${isPlaying ? 'Pause' : 'Play'} ${voice} sample`}
+                disabled={status === 'loading'}
+                onClick={() => toggleSample(voice)}
                 className={cn(
                   'inline-flex size-9 cursor-pointer items-center justify-center border',
                   isSelected
                     ? 'border-highlight bg-primary text-on-primary'
                     : 'border-outline-variant bg-surface-mid text-on-surface',
-                  sampling === voice && 'animate-pulse',
+                  status === 'loading' && 'animate-pulse',
                 )}
               >
-                <Icon name="playArrow" className="size-4.5" />
+                <Icon name={isPlaying ? 'pause' : 'playArrow'} className="size-4.5" />
               </button>
             </li>
           );

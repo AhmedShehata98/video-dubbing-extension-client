@@ -63,6 +63,7 @@ export function createController(onActivate: () => void) {
     const isActive = !isPaused && !isShowingAd(video);
     const isDubbing = isActive && isDubbingOn && player !== null;
 
+    player?.setVolume(settings.dubVolume);
     const frame = player?.sync(video, isDubbing);
     dubTime = frame?.dubTime ?? null;
     if (isDubbing && settings.isOriginalLowered) ducker.duck(video, settings.originalVolume);

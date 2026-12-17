@@ -38,6 +38,14 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             <VoiceList selected={settings.voice} onSelect={(voice) => change({ voice })} />
           </div>
           <Slider
+            label="Dubbed voice volume"
+            value={settings.dubVolume}
+            min={0}
+            max={100}
+            unit="%"
+            onChange={(dubVolume) => change({ dubVolume })}
+          />
+          <Slider
             label="Original audio volume"
             value={settings.originalVolume}
             min={0}

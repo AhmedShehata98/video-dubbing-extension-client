@@ -138,7 +138,15 @@ export function ActiveScreen({ tabId, job, playback, onOpenSettings }: ActiveScr
         </dl>
       </Card>
       {isDubbed && (
-        <Card>
+        <Card className="flex flex-col gap-3">
+          <Slider
+            label="Dubbed voice volume"
+            value={settings.dubVolume}
+            min={0}
+            max={100}
+            unit="%"
+            onChange={(dubVolume) => void update({ dubVolume })}
+          />
           <Slider
             label="Original audio volume"
             value={settings.originalVolume}

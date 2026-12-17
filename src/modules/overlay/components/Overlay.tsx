@@ -55,10 +55,12 @@ function ReadyLayer({ controller, state }: ReadyLayerProps) {
         <PlayerChip
           code={language}
           isDubbingOn={state.isDubbingOn}
-          volume={settings.originalVolume}
+          dubVolume={settings.dubVolume}
+          originalVolume={settings.isOriginalLowered ? settings.originalVolume : null}
           isCaptionHidden={isCaptioned && isCaptionHidden}
           onToggle={() => controller.setDubbingOn(!state.isDubbingOn)}
-          onVolumeChange={(originalVolume) => void updateSettings({ originalVolume })}
+          onDubVolumeChange={(dubVolume) => void updateSettings({ dubVolume })}
+          onOriginalVolumeChange={(originalVolume) => void updateSettings({ originalVolume })}
           onShowCaptions={() => setIsCaptionHidden(false)}
         />
       )}

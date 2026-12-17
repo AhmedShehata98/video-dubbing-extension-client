@@ -88,6 +88,10 @@ export class DubPlayer {
     return { dubTime: video.currentTime - drift, drift };
   }
 
+  setVolume(percent: number): void {
+    this.audio.volume = percent / 100;
+  }
+
   resync(): void {
     // Forgetting the clip makes the next sync seek to the right place.
     this.current = -1;
