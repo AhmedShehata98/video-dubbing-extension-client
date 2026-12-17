@@ -16,7 +16,7 @@ export function Overlay({ controller }: { controller: Controller }) {
   const language = input.targetLanguage;
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-100 font-sans">
+    <div className="pointer-events-none absolute inset-0 z-100 font-sans scheme-dark">
       {phase === 'loading' && <CaptionSkeleton language={LANGUAGES[language].name} />}
       {phase === 'error' && error && (
         <OverlayError
@@ -66,7 +66,7 @@ function ReadyLayer({ controller, state }: ReadyLayerProps) {
         <button
           type="button"
           onClick={() => setIsCaptionHidden(false)}
-          className="pointer-events-auto absolute top-3 right-3 cursor-pointer rounded-full bg-scrim/80 px-3 py-1.5 text-label-sm text-on-primary"
+          className="pointer-events-auto absolute top-3 right-3 cursor-pointer border border-highlight/70 bg-scrim/80 px-3 py-1.5 font-mono text-spec text-on-primary uppercase"
         >
           Show captions
         </button>
@@ -85,7 +85,7 @@ function ReadyLayer({ controller, state }: ReadyLayerProps) {
       {state.isBlocked && (
         <p
           role="alert"
-          className="absolute top-16 right-3 rounded-md bg-warning px-3 py-2 text-label-sm text-on-warning"
+          className="absolute top-16 right-3 border border-warning-border bg-warning-container px-3 py-2 text-label-sm text-on-warning-container"
         >
           Click the page to start the dubbing
         </p>

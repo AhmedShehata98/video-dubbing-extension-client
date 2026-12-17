@@ -15,9 +15,9 @@ interface PlayerChipProps {
 export function PlayerChip(props: PlayerChipProps) {
   const { code, isDubbingOn, volume, isCaptionHidden } = props;
   return (
-    <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 rounded-full border border-on-primary/20 bg-scrim/80 px-3 py-1.5 text-on-primary shadow-md">
-      <span className="inline-flex items-center gap-1.5 text-label-sm font-bold">
-        <span className={cn('size-2 rounded-full', isDubbingOn ? 'bg-success' : 'bg-outline')} />
+    <div className="pointer-events-auto absolute top-3 right-3 flex items-center gap-2.5 border border-highlight/70 bg-scrim/80 px-3 py-1.5 text-on-primary">
+      <span className="inline-flex items-center gap-1.5 font-mono text-spec font-bold">
+        <span className={cn('size-2', isDubbingOn ? 'bg-secondary' : 'bg-outline')} />
         {code.toUpperCase()} dub
       </span>
       <button
@@ -27,11 +27,11 @@ export function PlayerChip(props: PlayerChipProps) {
         aria-label="Toggle dubbing"
         onClick={props.onToggle}
         className={cn(
-          'inline-flex h-4 w-8 cursor-pointer items-center rounded-full p-0.5',
-          isDubbingOn ? 'bg-primary' : 'bg-outline',
+          'inline-flex h-4 w-8 cursor-pointer items-center border p-px',
+          isDubbingOn ? 'border-highlight bg-primary' : 'border-outline bg-surface-mid',
         )}
       >
-        <span className={cn('size-3 rounded-full bg-on-primary', isDubbingOn && 'translate-x-4')} />
+        <span className={cn('size-3', isDubbingOn ? 'translate-x-4 bg-on-primary' : 'bg-label')} />
       </button>
       <span className="h-3.5 w-px bg-on-primary/25" />
       <label className="flex items-center gap-1.5" title="Original audio volume">
@@ -43,9 +43,9 @@ export function PlayerChip(props: PlayerChipProps) {
           value={volume}
           aria-label="Original audio volume"
           onChange={(event) => props.onVolumeChange(Number(event.target.value))}
-          className="w-16 accent-success"
+          className="bp-range w-16"
         />
-        <span className="text-label-sm tabular-nums">{volume}%</span>
+        <span className="font-mono text-spec tabular-nums">{volume}%</span>
       </label>
       {isCaptionHidden && (
         <button

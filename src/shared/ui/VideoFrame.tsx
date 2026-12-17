@@ -39,7 +39,7 @@ export function VideoFrame(props: VideoFrameProps) {
               <span key={index} className="w-0.5 bg-highlight" style={{ height: `${height}%` }} />
             ))}
           </span>
-          <span lang={language} className="border border-highlight px-2 font-mono text-label-sm">
+          <span lang={language} className="border border-highlight px-2 text-label-sm">
             {native}
           </span>
         </div>

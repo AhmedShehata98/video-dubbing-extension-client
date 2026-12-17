@@ -3,15 +3,15 @@ import type { ApiErrorInfo } from '@/shared/api/types';
 import { Icon } from '@/shared/ui/Icon';
 
 const CARD =
-  'pointer-events-auto absolute bottom-16 left-1/2 w-96 max-w-full -translate-x-1/2 rounded-md bg-scrim/80 p-4 text-on-primary';
+  'pointer-events-auto absolute bottom-16 left-1/2 w-96 max-w-full -translate-x-1/2 border border-highlight/70 bg-scrim/80 p-4 text-on-primary';
 
 /** Stitch 22. */
 export function CaptionSkeleton({ language }: { language: string }) {
   return (
     <div role="status" className={`${CARD} flex flex-col items-center gap-2`}>
-      <div className="h-3 w-4/5 animate-pulse rounded-full bg-on-primary/40" />
-      <div className="h-2.5 w-3/5 animate-pulse rounded-full bg-on-primary/25" />
-      <span className="text-label-sm text-on-primary/75">Preparing {language}…</span>
+      <div className="h-3 w-4/5 animate-pulse bg-on-primary/40" />
+      <div className="h-2.5 w-3/5 animate-pulse bg-on-primary/25" />
+      <span className="font-mono text-spec text-accent uppercase">Preparing {language}…</span>
     </div>
   );
 }
@@ -33,14 +33,18 @@ export function OverlayError({ error, onRetry, onDismiss }: OverlayErrorProps) {
       </div>
       <p className="text-body-sm break-words text-on-primary/80">{hint ?? error.message}</p>
       <div className="flex justify-end gap-2 text-label-sm">
-        <button type="button" onClick={onDismiss} className="cursor-pointer rounded px-3 py-1.5">
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="cursor-pointer border border-outline-variant px-3 py-1.5 hover:border-highlight"
+        >
           Dismiss
         </button>
         {canRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="cursor-pointer rounded bg-primary px-3 py-1.5"
+            className="cursor-pointer border border-primary-border bg-primary px-3 py-1.5"
           >
             Retry
           </button>
