@@ -1,12 +1,9 @@
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 @import '../../src/shared/styles/theme.css';
 
 @source '../../src';
-
-:root {
-  color-scheme: light dark;
-}
 
 body {
   width: 380px;

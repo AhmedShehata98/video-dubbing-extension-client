@@ -24,5 +24,7 @@ export default defineConfig({
   }),
   vite: () => ({
     plugins: [tailwindcss()],
+    // Older targets rewrite light-dark() in a way that ignores a dark scheme set below the root.
+    build: { cssTarget: ['chrome123', 'firefox120'] },
   }),
 });

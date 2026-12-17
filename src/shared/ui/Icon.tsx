@@ -1,5 +1,7 @@
 import arrowBack from '@material-symbols/svg-400/outlined/arrow_back.svg?raw';
 import arrowForward from '@material-symbols/svg-400/outlined/arrow_forward.svg?raw';
+import check from '@material-symbols/svg-400/outlined/check.svg?raw';
+import checkBox from '@material-symbols/svg-400/outlined/check_box-fill.svg?raw';
 import autoAwesome from '@material-symbols/svg-400/outlined/wand_stars.svg?raw';
 import checkCircle from '@material-symbols/svg-400/outlined/check_circle-fill.svg?raw';
 import close from '@material-symbols/svg-400/outlined/close.svg?raw';
@@ -31,6 +33,8 @@ import { cn } from '@/shared/lib/cn';
 const ICONS = {
   arrowBack,
   arrowForward,
+  check,
+  checkBox,
   autoAwesome,
   checkCircle,
   close,

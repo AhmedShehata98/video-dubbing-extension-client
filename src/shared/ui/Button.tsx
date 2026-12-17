@@ -3,11 +3,11 @@ import { cn } from '@/shared/lib/cn';
 import { Icon, type IconName } from './Icon';
 
 const VARIANTS = {
-  primary: 'bg-primary text-on-primary shadow-sm hover:opacity-90',
-  secondary: 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-low',
-  ghost: 'text-accent hover:bg-primary-container',
-  danger: 'bg-error-container text-on-error-container hover:opacity-90',
-  warning: 'bg-warning text-on-warning hover:opacity-90',
+  primary: 'border-primary-border bg-primary text-on-primary hover:bg-primary-hover',
+  secondary: 'border-outline-variant bg-surface-mid text-on-surface hover:border-highlight',
+  ghost: 'border-transparent text-accent hover:border-outline-variant hover:bg-surface-mid',
+  danger: 'border-error bg-error-container text-on-error-container hover:opacity-90',
+  warning: 'border-warning-border bg-warning-strong text-on-warning-strong hover:opacity-90',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -20,7 +20,7 @@ export function Button({ variant = 'primary', icon, className, children, ...prop
     <button
       type="button"
       className={cn(
-        'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md px-5 py-2.5 text-label-lg',
+        'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 border px-5 py-2.5 text-label-lg',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         className,
@@ -44,7 +44,7 @@ export function IconButton({ icon, label, className, ...props }: IconButtonProps
       type="button"
       aria-label={label}
       className={cn(
-        'inline-flex size-11 cursor-pointer items-center justify-center rounded-md hover:bg-surface-mid',
+        'inline-flex size-11 cursor-pointer items-center justify-center border border-outline-variant bg-surface-low hover:border-highlight',
         className,
       )}
       {...props}

@@ -28,7 +28,7 @@ export function VideoFrame(props: VideoFrameProps) {
     <figure
       aria-label="Preview"
       className={cn(
-        'relative w-full shrink-0 overflow-hidden rounded-lg bg-stage text-on-primary ring-1 ring-outline-variant',
+        'relative w-full shrink-0 overflow-hidden border border-outline-variant bg-stage text-on-primary scheme-dark',
         className,
       )}
     >
@@ -36,14 +36,10 @@ export function VideoFrame(props: VideoFrameProps) {
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-2.5">
           <span aria-hidden="true" className="flex h-5 items-center gap-0.5">
             {WAVE.map((height, index) => (
-              <span
-                key={index}
-                className="w-0.5 rounded-full bg-success"
-                style={{ height: `${height}%` }}
-              />
+              <span key={index} className="w-0.5 bg-highlight" style={{ height: `${height}%` }} />
             ))}
           </span>
-          <span lang={language} className="rounded-full bg-on-primary/15 px-2 text-label-sm">
+          <span lang={language} className="border border-highlight px-2 font-mono text-label-sm">
             {native}
           </span>
         </div>
@@ -56,7 +52,7 @@ export function VideoFrame(props: VideoFrameProps) {
           )}
         >
           <span
-            className="rounded px-2.5 py-1 text-center"
+            className="border border-highlight/70 px-2.5 py-1 text-center"
             style={{
               backgroundColor: `rgb(0 0 0 / ${captionStyle?.backgroundOpacity ?? 75}%)`,
             }}
@@ -78,7 +74,7 @@ export function VideoFrame(props: VideoFrameProps) {
         </figcaption>
       )}
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-on-primary/20">
-        <span className="block h-full w-2/5 bg-primary" />
+        <span className="block h-full w-2/5 bg-highlight" />
       </span>
     </figure>
   );

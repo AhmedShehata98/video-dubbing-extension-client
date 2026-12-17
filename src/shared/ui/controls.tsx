@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib/cn';
+import { SpecLabel } from './SpecLabel';
 
 interface SegmentedProps<T extends string> {
   label: string;
@@ -13,7 +14,7 @@ export function SegmentedControl<T extends string>(props: SegmentedProps<T>) {
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-md border border-outline-variant bg-surface-mid p-1"
+      className="grid auto-cols-fr grid-flow-col gap-1 border border-outline bg-surface-mid p-1"
     >
       {options.map((option) => (
         <button
@@ -23,10 +24,10 @@ export function SegmentedControl<T extends string>(props: SegmentedProps<T>) {
           aria-checked={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'min-h-9 cursor-pointer rounded px-2 text-label-sm',
+            'min-h-9 cursor-pointer border px-2 text-label-sm',
             option.value === value
-              ? 'bg-surface text-accent shadow-sm ring-1 ring-outline-variant'
-              : 'text-on-surface-variant hover:text-on-surface',
+              ? 'border-highlight bg-primary font-semibold text-on-primary'
+              : 'border-transparent text-on-surface-variant hover:text-on-surface',
           )}
         >
           {option.label}
@@ -48,9 +49,9 @@ interface SliderProps {
 export function Slider({ label, value, min, max, unit, onChange }: SliderProps) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="flex items-center justify-between text-label-sm">
-        <span>{label}</span>
-        <span className="text-accent tabular-nums">
+      <span className="flex items-center justify-between">
+        <SpecLabel>{label}</SpecLabel>
+        <span className="font-mono text-label-sm text-accent tabular-nums">
           {value}
           {unit}
         </span>
@@ -61,7 +62,7 @@ export function Slider({ label, value, min, max, unit, onChange }: SliderProps) 
         max={max}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-primary"
+        className="bp-range w-full"
       />
     </label>
   );
@@ -83,13 +84,11 @@ export function Toggle({ label, isOn, onChange }: ToggleProps) {
         aria-checked={isOn}
         onClick={() => onChange(!isOn)}
         className={cn(
-          'inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5',
-          isOn ? 'bg-primary' : 'bg-outline',
+          'inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border p-0.5',
+          isOn ? 'border-highlight bg-primary' : 'border-outline bg-surface-mid',
         )}
       >
-        <span
-          className={cn('size-5 rounded-full bg-on-primary shadow-sm', isOn && 'translate-x-5')}
-        />
+        <span className={cn('size-4.5', isOn ? 'translate-x-5 bg-on-primary' : 'bg-label')} />
       </button>
     </label>
   );

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { Brackets } from './Brackets';
 import { IconButton } from './Button';
 import { Icon, type IconName } from './Icon';
+import { SpecLabel } from './SpecLabel';
 
 interface ScreenProps {
   header: ReactNode;
@@ -12,7 +14,8 @@ interface ScreenProps {
 
 export function Screen({ header, footer, children, isCentered }: ScreenProps) {
   return (
-    <div className="flex min-h-150 w-95 flex-col bg-surface p-4 font-sans text-on-surface">
+    <div className="relative flex min-h-150 w-95 flex-col border border-outline-variant p-4 font-sans text-on-surface blueprint-grid">
+      <Brackets variant="frame" />
       {header}
       <main
         className={cn(
@@ -27,32 +30,61 @@ export function Screen({ header, footer, children, isCentered }: ScreenProps) {
   );
 }
 
-export function BrandHeader({ children }: { children?: ReactNode }) {
+const STATUS_TONES = {
+  accent: 'text-accent',
+  success: 'text-secondary',
+  warning: 'text-on-warning-container',
+  error: 'text-error',
+};
+
+interface HeaderStatus {
+  /** The monospace line under the title, such as "Ready // Idle". */
+  status?: string;
+  statusTone?: keyof typeof STATUS_TONES;
+}
+
+interface BrandHeaderProps extends HeaderStatus {
+  children?: ReactNode;
+}
+
+export function BrandHeader({ status, statusTone = 'accent', children }: BrandHeaderProps) {
   return (
     <header className="flex items-center justify-between border-b border-outline-variant pb-3">
       <div className="flex items-center gap-2">
-        <div className="flex size-8 items-center justify-center rounded bg-primary text-on-primary">
-          <Icon name="translate" className="size-4.5" />
+        <div className="flex size-9 items-center justify-center border border-primary-border bg-primary text-on-primary">
+          <Icon name="translate" />
         </div>
-        <span className="text-title-sm">Video Localization</span>
+        <div className="flex flex-col">
+          <span className="text-title-sm">Video Localization</span>
+          {status && <SpecLabel className={STATUS_TONES[statusTone]}>{status}</SpecLabel>}
+        </div>
       </div>
       {children}
     </header>
   );
 }
 
-interface BackHeaderProps {
+interface BackHeaderProps extends HeaderStatus {
   title: string;
   onBack: () => void;
   children?: ReactNode;
 }
 
-export function BackHeader({ title, onBack, children }: BackHeaderProps) {
+export function BackHeader({
+  title,
+  onBack,
+  status,
+  statusTone = 'accent',
+  children,
+}: BackHeaderProps) {
   return (
     <header className="flex flex-col gap-3 border-b border-outline-variant pb-3">
       <div className="flex items-center gap-2">
         <IconButton icon="arrowBack" label="Back" onClick={onBack} />
-        <h1 className="text-headline-md">{title}</h1>
+        <div className="flex flex-col">
+          <h1 className="text-headline-md">{title}</h1>
+          {status && <SpecLabel className={STATUS_TONES[statusTone]}>{status}</SpecLabel>}
+        </div>
       </div>
       {children}
     </header>
@@ -60,11 +92,11 @@ export function BackHeader({ title, onBack, children }: BackHeaderProps) {
 }
 
 const BADGES = {
-  primary: 'bg-primary-container text-on-primary-container',
-  success: 'bg-secondary-container text-on-secondary-container',
-  warning: 'bg-warning-container text-on-warning-container',
-  error: 'bg-error-container text-on-error-container',
-  neutral: 'bg-surface-mid text-on-surface-variant',
+  primary: 'border-highlight bg-primary-container text-on-primary-container',
+  success: 'border-secondary bg-secondary-container text-on-secondary-container',
+  warning: 'border-warning-border bg-warning-container text-on-warning-container',
+  error: 'border-error bg-error-container text-on-error-container',
+  neutral: 'border-outline-variant bg-surface-mid text-on-surface-variant',
 };
 
 interface BadgeProps {
@@ -77,7 +109,7 @@ export function Badge({ tone = 'primary', icon, children }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm',
+        'inline-flex items-center gap-1.5 border px-2.5 py-0.5 font-mono text-spec uppercase',
         BADGES[tone],
       )}
     >
@@ -91,10 +123,11 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={cn(
-        'w-full rounded-md border border-outline-variant bg-surface-low p-3.5',
+        'relative w-full border border-outline-variant bg-surface-low p-3.5',
         className,
       )}
     >
+      <Brackets variant="card" />
       {children}
     </div>
   );
@@ -111,7 +144,7 @@ interface StatusProps {
 export function Status({ icon, tone, title, message }: StatusProps) {
   return (
     <>
-      <div className={cn('flex size-14 items-center justify-center rounded-full', BADGES[tone])}>
+      <div className={cn('flex size-14 items-center justify-center border', BADGES[tone])}>
         <Icon name={icon} className="size-7" />
       </div>
       <div className="flex max-w-72 flex-col gap-1.5">
@@ -124,11 +157,11 @@ export function Status({ icon, tone, title, message }: StatusProps) {
 
 export function Loading({ label }: { label: string }) {
   return (
-    <div role="status" className="flex min-h-150 w-95 flex-col gap-4 bg-surface p-4">
+    <div role="status" className="flex min-h-150 w-95 flex-col gap-4 p-4 blueprint-grid">
       <span className="sr-only">{label}</span>
-      <div className="h-11 animate-pulse rounded-md bg-surface-mid" />
-      <div className="h-24 animate-pulse rounded-md bg-surface-mid" />
-      <div className="h-11 animate-pulse rounded-md bg-surface-mid" />
+      <div className="h-11 animate-pulse border border-outline-variant bg-surface-mid" />
+      <div className="h-24 animate-pulse border border-outline-variant bg-surface-mid" />
+      <div className="h-11 animate-pulse border border-outline-variant bg-surface-mid" />
     </div>
   );
 }

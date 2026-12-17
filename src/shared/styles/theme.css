@@ -1,60 +1,43 @@
-/* Tokens from Stitch project 9332056754847702094. Sizes are px because host pages
+/* Blueprint style of Stitch project 9332056754847702094. Dark values are Stitch's,
+   light values are derived from them. Sizes are px because host pages
    (YouTube) change the root font size, which would shrink rem units in the overlay. */
 :root,
 :host {
-  --c-primary: #4f46e5;
+  /* The overlay sets a dark scheme on itself, because it sits on video. */
+  color-scheme: light dark;
+  --c-primary: #1d4ed8;
+  --c-primary-hover: #2563eb;
+  --c-primary-border: light-dark(#1e3a8a, #93c5fd);
   --c-on-primary: #ffffff;
-  --c-accent: #4f46e5;
-  --c-primary-container: #eef2ff;
-  --c-on-primary-container: #312e81;
-  --c-secondary: #0f766e;
-  --c-secondary-container: #ccfbf1;
-  --c-on-secondary-container: #134e4a;
-  --c-warning-container: #fef3c7;
-  --c-on-warning-container: #92400e;
-  --c-error: #dc2626;
-  --c-error-container: #fee2e2;
-  --c-on-error-container: #991b1b;
-  --c-surface: #ffffff;
-  --c-surface-low: #f8fafc;
-  --c-surface-mid: #f1f5f9;
-  --c-surface-high: #e2e8f0;
-  --c-on-surface: #0f172a;
-  --c-on-surface-variant: #475569;
-  --c-outline: #64748b;
-  --c-outline-variant: #cbd5e1;
-  --c-inverse-surface: #1e293b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root,
-  :host {
-    --c-accent: #a5b4fc;
-    --c-primary-container: #312e81;
-    --c-on-primary-container: #e0e7ff;
-    --c-secondary: #14b8a6;
-    --c-secondary-container: #134e4a;
-    --c-on-secondary-container: #ccfbf1;
-    --c-warning-container: #451a03;
-    --c-on-warning-container: #fde68a;
-    --c-error: #f87171;
-    --c-error-container: #7f1d1d;
-    --c-on-error-container: #fecaca;
-    --c-surface: #151823;
-    --c-surface-low: #1b1f2e;
-    --c-surface-mid: #23283b;
-    --c-surface-high: #2e344c;
-    --c-on-surface: #f1f5f9;
-    --c-on-surface-variant: #94a3b8;
-    --c-outline: #738296;
-    --c-outline-variant: #334155;
-    --c-inverse-surface: #f1f5f9;
-  }
+  --c-accent: light-dark(#1d4ed8, #7dd3fc);
+  --c-highlight: light-dark(#0284c7, #38bdf8);
+  --c-label: light-dark(#1d4ed8, #93c5fd);
+  --c-primary-container: light-dark(#dbeafe, #172554);
+  --c-on-primary-container: light-dark(#1e3a8a, #dbeafe);
+  --c-secondary: light-dark(#0f766e, #2dd4bf);
+  --c-secondary-container: light-dark(#e6fbf7, #042f2e);
+  --c-on-secondary-container: light-dark(#115e59, #99f6e4);
+  --c-warning-border: light-dark(#b45309, #fbbf24);
+  --c-warning-container: light-dark(#fef3c7, #451a03);
+  --c-on-warning-container: light-dark(#92400e, #fde68a);
+  --c-error: light-dark(#dc2626, #f87171);
+  --c-error-container: light-dark(#fee2e2, #450a0a);
+  --c-on-error-container: light-dark(#991b1b, #fecaca);
+  --c-surface: light-dark(#f4f8fd, #0a1d37);
+  --c-surface-low: light-dark(#ffffff, #0f2747);
+  --c-surface-mid: light-dark(#e8f0fb, #0f2747);
+  --c-surface-high: light-dark(#d3e2f7, #173a6a);
+  --c-on-surface: light-dark(#0a1d37, #f0f7ff);
+  --c-on-surface-variant: light-dark(#2f4a70, #bfdbfe);
+  --c-outline: light-dark(#2563eb, #60a5fa);
+  --c-outline-variant: light-dark(rgb(37 99 235 / 40%), rgb(96 165 250 / 40%));
+  --c-grid-fine: light-dark(rgb(37 99 235 / 7%), rgb(96 165 250 / 10%));
+  --c-grid-major: light-dark(rgb(37 99 235 / 13%), rgb(96 165 250 / 20%));
 }
 
 /* Every control gets the same keyboard ring. */
 :where(button, a, input, select):focus-visible {
-  outline: 2px solid var(--c-accent);
+  outline: 2px solid var(--c-highlight);
   outline-offset: 2px;
 }
 
@@ -68,16 +51,21 @@
 }
 
 @theme inline {
-  --color-accent: var(--c-accent);
-  --color-on-warning-container: var(--c-on-warning-container);
   --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-border: var(--c-primary-border);
   --color-on-primary: var(--c-on-primary);
+  --color-accent: var(--c-accent);
+  --color-highlight: var(--c-highlight);
+  --color-label: var(--c-label);
   --color-primary-container: var(--c-primary-container);
   --color-on-primary-container: var(--c-on-primary-container);
   --color-secondary: var(--c-secondary);
   --color-secondary-container: var(--c-secondary-container);
   --color-on-secondary-container: var(--c-on-secondary-container);
+  --color-warning-border: var(--c-warning-border);
   --color-warning-container: var(--c-warning-container);
+  --color-on-warning-container: var(--c-on-warning-container);
   --color-error: var(--c-error);
   --color-error-container: var(--c-error-container);
   --color-on-error-container: var(--c-on-error-container);
@@ -89,7 +77,6 @@
   --color-on-surface-variant: var(--c-on-surface-variant);
   --color-outline: var(--c-outline);
   --color-outline-variant: var(--c-outline-variant);
-  --color-inverse-surface: var(--c-inverse-surface);
 }
 
 @theme {
@@ -97,17 +84,17 @@
   --color-warning: #f59e0b;
   --color-on-warning: #451a03;
   --color-scrim: #000000;
-  --color-stage: #171a2e;
+  --color-stage: #0a1d37;
+  --color-warning-strong: #d97706;
+  --color-on-warning-strong: #0a1d37;
 
   --spacing: 4px;
 
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-
   --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
+  --text-spec: 11px;
+  --text-spec--line-height: 16px;
   --text-display-sm: 24px;
   --text-display-sm--line-height: 32px;
   --text-display-sm--letter-spacing: -0.4px;
@@ -144,5 +131,45 @@
     to {
       transform: translateX(350%);
     }
+  }
+}
+
+/* Drafting paper: a fine 24px grid under a 96px one. */
+@utility blueprint-grid {
+  background-color: var(--c-surface);
+  background-image:
+    linear-gradient(to right, var(--c-grid-fine) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--c-grid-fine) 1px, transparent 1px),
+    linear-gradient(to right, var(--c-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--c-grid-major) 1px, transparent 1px);
+  background-size:
+    24px 24px,
+    24px 24px,
+    96px 96px,
+    96px 96px;
+}
+
+/* A range input with a square track and thumb. */
+@utility bp-range {
+  appearance: none;
+  height: 8px;
+  cursor: pointer;
+  border: 1px solid var(--c-outline);
+  background: var(--c-surface-high);
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--c-on-surface);
+    background: var(--c-highlight);
+  }
+
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--c-on-surface);
+    border-radius: 0;
+    background: var(--c-highlight);
   }
 }
