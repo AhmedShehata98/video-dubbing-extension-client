@@ -29,20 +29,41 @@ export function captionAt(items: readonly Timed[], time: number): number {
   return item && time < item.start + item.duration ? index : -1;
 }
 
+/** Pause between queued clips; also absorbs the player's tick and audio start delay. */
+export const QUEUE_GAP_SECONDS = 0.15;
+
+export interface Scheduled extends Timed {
+  /** How much faster than the video the clip plays. */
+  speed: number;
+}
+
+/**
+ * Plans when each clip plays. A clip starts at its caption time, or after the
+ * previous one has finished, and speeds up (to a limit) when it would otherwise
+ * delay the next one. No clip is ever replaced before its end.
+ */
+export function scheduleClips(clips: readonly Timed[]): Scheduled[] {
+  let earliest = 0;
+  return clips.map(({ start: captionStart, duration }, index) => {
+    const start = Math.max(captionStart, earliest);
+    const slot = (clips[index + 1]?.start ?? Infinity) - QUEUE_GAP_SECONDS - start;
+    const speed = slot > 0 ? Math.min(Math.max(duration / slot, 1), MAX_SPEED_UP) : MAX_SPEED_UP;
+    earliest = start + duration / speed + QUEUE_GAP_SECONDS;
+    return { start, duration, speed };
+  });
+}
+
 export interface ClipPosition {
   index: number;
   /** Seconds into the clip's audio. */
   offset: number;
-  /** How much faster than the video the clip plays to fit before the next one. */
   speed: number;
 }
 
-export function clipAt(clips: readonly Timed[], time: number): ClipPosition | null {
+export function clipAt(clips: readonly Scheduled[], time: number): ClipPosition | null {
   const index = lastStarted(clips, time);
   const clip = clips[index];
   if (!clip) return null;
-  const slot = (clips[index + 1]?.start ?? Infinity) - clip.start;
-  const speed = Math.min(Math.max(clip.duration / slot, 1), MAX_SPEED_UP);
-  const offset = (time - clip.start) * speed;
-  return offset < clip.duration ? { index, offset, speed } : null;
+  const offset = (time - clip.start) * clip.speed;
+  return offset < clip.duration ? { index, offset, speed: clip.speed } : null;
 }

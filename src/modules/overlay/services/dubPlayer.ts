@@ -1,12 +1,15 @@
-import { wavBlob } from '@/shared/lib/audio';
+import { base64ToBytes } from '@/shared/lib/audio';
+import { decodeWav, encodeWav, trimSilence, type Pcm } from '@/shared/lib/wav';
 import type { AudioSegment } from '@/shared/api/types';
-import { clipAt } from './timeline';
+import { clipAt, MAX_SPEED_UP, scheduleClips, type ClipPosition, type Scheduled } from './timeline';
 
 const CORRECT_DRIFT_SECONDS = 0.35;
 /** Beyond this the user is told, and can resync. */
 const REPORT_DRIFT_SECONDS = 1.5;
 /** Video time never moves this far between two ticks unless the user seeks. */
 const SEEK_SECONDS = 1;
+/** Further behind its plan than this, playback is stalled, not merely late. */
+const MAX_LATE_SECONDS = 5;
 
 export interface DubFrame {
   dubTime: number | null;
@@ -15,36 +18,65 @@ export interface DubFrame {
 
 /** Plays the voice-over clips in step with a video element. */
 export class DubPlayer {
-  private readonly clips: AudioSegment[];
+  private readonly audios: Pcm[];
+  private readonly schedule: Scheduled[];
   private readonly audio = new Audio();
   private current = -1;
+  /** Seconds of audio the current clip started behind its plan. */
+  private lateness = 0;
   private videoTime = 0;
   private url: string | undefined;
   isBlocked = false;
 
   constructor(clips: AudioSegment[]) {
-    this.clips = [...clips].sort((a, b) => a.start - b.start);
+    const ordered = [...clips].sort((a, b) => a.start - b.start);
+    this.audios = ordered.map((clip) => trimSilence(decodeWav(base64ToBytes(clip.audio_base64))));
+    this.schedule = scheduleClips(
+      this.audios.map(({ sampleRate, samples }, index) => ({
+        start: ordered[index]?.start ?? 0,
+        duration: samples.length / sampleRate,
+      })),
+    );
   }
 
   sync(video: HTMLVideoElement, isAudible: boolean): DubFrame {
     const hasSeeked = Math.abs(video.currentTime - this.videoTime) > SEEK_SECONDS;
     this.videoTime = video.currentTime;
-    const position = isAudible ? clipAt(this.clips, video.currentTime) : null;
-    const clip = position && this.clips[position.index];
-    if (!position || !clip) {
+    const isPlayingOn = isAudible && !hasSeeked && !video.paused && !video.seeking;
+    const followUp = isPlayingOn ? this.followUp(video.currentTime) : null;
+    if (followUp === 'finish') {
+      if (this.audio.paused) this.play();
+      return { dubTime: video.currentTime, drift: 0 };
+    }
+    // Pausing holds the current clip where it is, so a late one can still finish.
+    if (isAudible && video.paused && !hasSeeked && this.current >= 0) {
+      this.audio.pause();
+      return { dubTime: video.currentTime, drift: 0 };
+    }
+
+    const planned = isAudible ? clipAt(this.schedule, video.currentTime) : null;
+    const position = followUp ?? planned;
+    if (!position) {
       this.audio.pause();
       return { dubTime: null, drift: 0 };
     }
 
     const isNewClip = position.index !== this.current;
-    if (isNewClip) this.load(position.index, clip);
-    this.audio.playbackRate = video.playbackRate * position.speed;
+    if (isNewClip) {
+      this.load(position.index);
+      this.lateness = followUp ? position.offset : 0;
+    } else if (hasSeeked) {
+      this.lateness = 0;
+    }
+    const isLate = this.lateness > CORRECT_DRIFT_SECONDS * position.speed;
+    this.audio.playbackRate = video.playbackRate * (isLate ? MAX_SPEED_UP : position.speed);
 
     const isRepositioned = isNewClip || hasSeeked;
-    const lag = isRepositioned ? 0 : (position.offset - this.audio.currentTime) / position.speed;
+    const target = Math.max(position.offset - this.lateness, 0);
+    const lag = isRepositioned ? 0 : (target - this.audio.currentTime) / position.speed;
     const isSmallDrift =
       Math.abs(lag) > CORRECT_DRIFT_SECONDS && Math.abs(lag) <= REPORT_DRIFT_SECONDS;
-    if (isRepositioned || isSmallDrift) this.audio.currentTime = position.offset;
+    if (isRepositioned || isSmallDrift) this.audio.currentTime = target;
 
     if (video.paused || video.seeking) {
       this.audio.pause();
@@ -68,9 +100,36 @@ export class DubPlayer {
     this.current = -1;
   }
 
-  private load(index: number, clip: AudioSegment) {
+  /**
+   * During normal playback a clip that runs late is finished, and the one after
+   * it starts from its beginning, so no words are cut or skipped. Returns null
+   * when the plan can simply be followed.
+   */
+  private followUp(time: number): ClipPosition | 'finish' | null {
+    const clip = this.schedule[this.current];
+    if (!clip || time < clip.start) return null;
+    const next = this.schedule[this.current + 1];
+    const isNextDue = next !== undefined && time >= next.start;
+    const isOver = isNextDue || time >= clip.start + clip.duration / clip.speed;
+
+    const remaining = clip.duration - this.audio.currentTime;
+    const isUnfinished =
+      time <= clip.start + clip.duration / clip.speed + MAX_LATE_SECONDS &&
+      !this.audio.ended &&
+      remaining > 0 &&
+      remaining <= MAX_LATE_SECONDS * clip.speed;
+    if (isOver && isUnfinished) return 'finish';
+
+    if (!isNextDue || time - next.start > MAX_LATE_SECONDS) return null;
+    const offset = (time - next.start) * next.speed;
+    return { index: this.current + 1, offset, speed: next.speed };
+  }
+
+  private load(index: number) {
+    const pcm = this.audios[index];
+    if (!pcm) return;
     if (this.url) URL.revokeObjectURL(this.url);
-    this.url = URL.createObjectURL(wavBlob(clip.audio_base64));
+    this.url = URL.createObjectURL(encodeWav(pcm));
     this.audio.src = this.url;
     this.current = index;
   }
