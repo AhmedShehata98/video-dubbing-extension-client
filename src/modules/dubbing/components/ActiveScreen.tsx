@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSettings } from '@/modules/settings';
+import { cn } from '@/shared/lib/cn';
 import { formatTime } from '@/shared/lib/format';
 import { LANGUAGES } from '@/shared/lib/languages';
 import { sendToBackground, sendToTab } from '@/shared/messaging/send';
@@ -8,6 +9,7 @@ import { Button, IconButton } from '@/shared/ui/Button';
 import { Slider } from '@/shared/ui/controls';
 import { Icon } from '@/shared/ui/Icon';
 import { Badge, BrandHeader, Card, Loading, Screen, Status } from '@/shared/ui/layout';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { DubExport } from './DubExport';
 import { modeSummary } from './modes';
 
@@ -37,7 +39,10 @@ export function ActiveScreen({ tabId, job, playback, onOpenSettings }: ActiveScr
   return (
     <Screen
       header={
-        <BrandHeader>
+        <BrandHeader
+          status={isOutOfSync ? 'Sync // Drift' : `${isDubbed ? 'Audio' : 'Captions'} // Live`}
+          statusTone={isOutOfSync ? 'warning' : 'success'}
+        >
           <span className="flex items-center gap-1">
             {isOutOfSync ? (
               <Badge tone="warning" icon="warning">
@@ -74,13 +79,16 @@ export function ActiveScreen({ tabId, job, playback, onOpenSettings }: ActiveScr
       {playback.state === 'blocked' && (
         <p
           role="alert"
-          className="rounded-md bg-warning-container p-3.5 text-body-sm text-on-warning-container"
+          className="border border-warning-border bg-warning-container p-3.5 text-body-sm text-on-warning-container"
         >
           The browser blocked the audio. Click anywhere on the video page to start the dubbing.
         </p>
       )}
       {isOutOfSync && (
-        <div role="alert" className="flex flex-col gap-3 rounded-md bg-warning-container p-4">
+        <div
+          role="alert"
+          className="flex flex-col gap-3 border border-warning-border bg-warning-container p-4"
+        >
           <div className="flex items-start gap-2.5 text-on-warning-container">
             <Icon name="syncProblem" />
             <div>
@@ -95,23 +103,36 @@ export function ActiveScreen({ tabId, job, playback, onOpenSettings }: ActiveScr
           </Button>
         </div>
       )}
-      <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2.5 text-title-sm">
-            <Icon name={isDubbed ? 'recordVoice' : 'subtitles'} className="size-5 text-secondary" />
-            {language} {modeSummary(input.mode)}
-          </span>
-          {voice && <span className="text-label-sm text-on-surface-variant">Voice {voice}</span>}
-        </div>
-        <dl className="grid grid-cols-2 gap-3 border-t border-outline-variant pt-3">
+      <div className="flex items-center justify-between gap-3 border border-secondary bg-secondary-container p-3.5 text-on-secondary-container">
+        <span className="flex items-center gap-2.5 text-title-sm">
+          <Icon name={isDubbed ? 'recordVoice' : 'subtitles'} className="size-5 text-secondary" />
+          {language} {modeSummary(input.mode)}
+        </span>
+        {voice && <SpecLabel className="text-secondary">Voice {voice}</SpecLabel>}
+      </div>
+      <Card>
+        <dl className="grid grid-cols-2 gap-3">
           <div>
-            <dt className="text-body-sm text-on-surface-variant">Video time</dt>
-            <dd className="text-headline-lg tabular-nums">{formatTime(playback.videoTime)}</dd>
+            <dt>
+              <SpecLabel>Video time</SpecLabel>
+            </dt>
+            <dd className="font-mono text-headline-lg tabular-nums">
+              {formatTime(playback.videoTime)}
+            </dd>
           </div>
           {playback.dubTime !== null && (
             <div>
-              <dt className="text-body-sm text-on-surface-variant">Dubbing time</dt>
-              <dd className="text-headline-lg tabular-nums">{formatTime(playback.dubTime)}</dd>
+              <dt>
+                <SpecLabel>Dubbing time</SpecLabel>
+              </dt>
+              <dd
+                className={cn(
+                  'font-mono text-headline-lg tabular-nums',
+                  isOutOfSync && 'text-on-warning-container',
+                )}
+              >
+                {formatTime(playback.dubTime)}
+              </dd>
             </div>
           )}
         </dl>
@@ -145,7 +166,7 @@ export function LostPlaybackScreen({ tabId }: { tabId: number }) {
   return (
     <Screen
       isCentered
-      header={<BrandHeader />}
+      header={<BrandHeader status="Page // Reloaded" />}
       footer={
         <Button onClick={() => void sendToBackground({ type: 'job/cancel', tabId })}>
           Translate again

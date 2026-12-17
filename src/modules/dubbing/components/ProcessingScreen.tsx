@@ -6,6 +6,7 @@ import type { JobInput } from '@/shared/messaging/types';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
 import { Badge, BrandHeader, Card, Screen } from '@/shared/ui/layout';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 
 type StepState = 'idle' | 'processing' | 'done';
 
@@ -38,7 +39,7 @@ export function ProcessingScreen({ tabId, input, currentStep }: ProcessingScreen
   return (
     <Screen
       header={
-        <BrandHeader>
+        <BrandHeader status="Pipeline // Active">
           <Badge>{language}</Badge>
         </BrandHeader>
       }
@@ -73,27 +74,29 @@ export function ProcessingScreen({ tabId, input, currentStep }: ProcessingScreen
                 <span className={cn('flex-1', state === 'idle' && 'text-on-surface-variant')}>
                   {step.label}
                 </span>
-                <span
-                  className={cn(
-                    'text-label-sm',
-                    state === 'idle' ? 'text-on-surface-variant' : 'text-primary',
-                  )}
-                >
+                <SpecLabel className={state === 'idle' ? 'text-label' : 'text-accent'}>
                   {STATE_LABELS[state]}
-                </span>
+                </SpecLabel>
               </li>
             );
           })}
         </ol>
       </Card>
-      <div
-        role="progressbar"
-        aria-label="Processing"
-        className="h-2.5 w-full overflow-hidden rounded-full bg-surface-high"
-      >
-        <div className="h-full w-1/3 animate-indeterminate rounded-full bg-primary" />
+      <div className="flex flex-col gap-2">
+        <div
+          role="progressbar"
+          aria-label="Processing"
+          className="h-3 w-full overflow-hidden border border-outline-variant bg-surface-high"
+        >
+          <div className="h-full w-1/3 animate-indeterminate bg-highlight" />
+        </div>
+        {currentIndex >= 0 && (
+          <SpecLabel>
+            Step {currentIndex + 1} of {steps.length}
+          </SpecLabel>
+        )}
       </div>
-      <p className="rounded-md bg-secondary-container p-3.5 text-body-md text-on-secondary-container">
+      <p className="border border-secondary bg-secondary-container p-3.5 text-body-md text-on-secondary-container">
         You can close this popup and keep watching. It starts automatically when ready.
       </p>
     </Screen>
@@ -101,15 +104,20 @@ export function ProcessingScreen({ tabId, input, currentStep }: ProcessingScreen
 }
 
 function StepMarker({ state, number }: { state: StepState; number: number }) {
-  if (state === 'done') return <Icon name="checkCircle" className="size-7 text-primary" />;
-  if (state === 'processing') {
-    return (
-      <span className="size-7 shrink-0 animate-spin rounded-full border-2 border-surface-high border-t-primary" />
-    );
-  }
   return (
-    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-mid text-label-sm text-on-surface-variant">
-      {number}
+    <span
+      className={cn(
+        'inline-flex size-7 shrink-0 items-center justify-center border font-mono text-label-sm',
+        state === 'idle' && 'border-outline-variant bg-surface text-label',
+        state === 'processing' && 'animate-pulse border-highlight bg-primary text-on-primary',
+        state === 'done' && 'border-secondary bg-secondary-container text-secondary',
+      )}
+    >
+      {state === 'done' ? (
+        <Icon name="check" className="size-4" />
+      ) : (
+        String(number).padStart(2, '0')
+      )}
     </span>
   );
 }

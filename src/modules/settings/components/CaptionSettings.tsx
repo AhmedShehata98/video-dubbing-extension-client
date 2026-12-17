@@ -1,4 +1,5 @@
 import { SegmentedControl, Slider, Toggle } from '@/shared/ui/controls';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { UdemyNotice } from '@/shared/ui/UdemyNotice';
 import { VideoFrame } from '@/shared/ui/VideoFrame';
 import type { Settings } from '../services/store';
@@ -10,7 +11,7 @@ const POSITIONS = [
 ] as const;
 
 const STEP_BUTTON =
-  'size-11 cursor-pointer rounded-md bg-surface-mid text-headline-md hover:bg-surface-high';
+  'size-11 cursor-pointer border border-outline-variant bg-surface-mid text-headline-md hover:border-highlight';
 
 interface CaptionSettingsProps {
   settings: Settings;
@@ -36,7 +37,7 @@ export function CaptionSettings({ settings, change }: CaptionSettingsProps) {
         onChange={(fontSize) => change({ fontSize })}
       />
       <div className="flex flex-col gap-1.5">
-        <span className="text-label-sm">Overlay position</span>
+        <SpecLabel>Overlay position</SpecLabel>
         <SegmentedControl
           label="Overlay position"
           options={POSITIONS}
@@ -68,7 +69,9 @@ export function CaptionSettings({ settings, change }: CaptionSettingsProps) {
           >
             −
           </button>
-          <span className="w-6 text-center text-title-sm tabular-nums">{settings.maxLines}</span>
+          <span className="w-6 text-center font-mono text-title-sm tabular-nums">
+            {settings.maxLines}
+          </span>
           <button
             type="button"
             aria-label="Increase max lines"

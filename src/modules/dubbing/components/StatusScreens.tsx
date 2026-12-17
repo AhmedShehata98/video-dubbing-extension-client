@@ -1,9 +1,15 @@
 import { IconButton } from '@/shared/ui/Button';
 import { BrandHeader, Screen, Status } from '@/shared/ui/layout';
 
-function SettingsHeader({ onOpenSettings }: { onOpenSettings: () => void }) {
+interface SettingsHeaderProps {
+  status: string;
+  statusTone?: 'accent' | 'warning';
+  onOpenSettings: () => void;
+}
+
+function SettingsHeader({ status, statusTone, onOpenSettings }: SettingsHeaderProps) {
   return (
-    <BrandHeader>
+    <BrandHeader status={status} statusTone={statusTone}>
       <IconButton icon="settings" label="Settings" onClick={onOpenSettings} />
     </BrandHeader>
   );
@@ -12,7 +18,10 @@ function SettingsHeader({ onOpenSettings }: { onOpenSettings: () => void }) {
 /** Stitch 03. */
 export function UnsupportedScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
-    <Screen isCentered header={<SettingsHeader onOpenSettings={onOpenSettings} />}>
+    <Screen
+      isCentered
+      header={<SettingsHeader status="Page // Unsupported" onOpenSettings={onOpenSettings} />}
+    >
       <Status
         icon="movie"
         tone="neutral"
@@ -26,7 +35,16 @@ export function UnsupportedScreen({ onOpenSettings }: { onOpenSettings: () => vo
 /** Stitch 13. The server has no speech recognition, so that action is not offered. */
 export function NoTranscriptScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
-    <Screen isCentered header={<SettingsHeader onOpenSettings={onOpenSettings} />}>
+    <Screen
+      isCentered
+      header={
+        <SettingsHeader
+          status="Warn // No captions"
+          statusTone="warning"
+          onOpenSettings={onOpenSettings}
+        />
+      }
+    >
       <Status
         icon="subtitlesOff"
         tone="warning"

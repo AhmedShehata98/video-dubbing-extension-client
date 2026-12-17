@@ -20,7 +20,7 @@ export function ErrorScreen({ tabId, input, error, onOpenSettings }: ErrorScreen
     <Screen
       isCentered
       header={
-        <BrandHeader>
+        <BrandHeader status="Error // Halted" statusTone="error">
           <IconButton icon="settings" label="Settings" onClick={onOpenSettings} />
         </BrandHeader>
       }

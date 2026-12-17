@@ -12,7 +12,8 @@ import { sendToBackground } from '@/shared/messaging/send';
 import type { Mode } from '@/shared/messaging/types';
 import { Button, IconButton } from '@/shared/ui/Button';
 import { SegmentedControl } from '@/shared/ui/controls';
-import { BrandHeader, Loading, Screen } from '@/shared/ui/layout';
+import { Badge, BrandHeader, Card, Loading, Screen } from '@/shared/ui/layout';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { UdemyNotice } from '@/shared/ui/UdemyNotice';
 import { VideoFrame } from '@/shared/ui/VideoFrame';
 import type { ActiveTab } from '../hooks/useActiveTab';
@@ -70,7 +71,7 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
     return (
       <Screen
         isCentered
-        header={<BrandHeader />}
+        header={<BrandHeader status="Udemy // Token notice" />}
         footer={
           <>
             <Button onClick={() => void answer(true)}>Allow and translate</Button>
@@ -88,7 +89,7 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
   return (
     <Screen
       header={
-        <BrandHeader>
+        <BrandHeader status="Ready // Idle">
           <IconButton icon="settings" label="Settings" onClick={onOpenSettings} />
         </BrandHeader>
       }
@@ -102,25 +103,31 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
         language={targetLanguage}
         hasCaptions={mode !== 'dubbing'}
         hasDubbing={mode !== 'captions' && !isDubUnavailable}
-        className="aspect-2/1"
+        className="aspect-7/2"
       />
 
-      <div className="flex flex-col gap-1">
+      <Card className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <Badge tone={isYouTube ? 'error' : 'primary'}>{isYouTube ? 'YouTube' : 'Udemy'}</Badge>
+          {tab.duration !== null && (
+            <span className="font-mono text-label-sm text-accent tabular-nums">
+              {formatTime(tab.duration)}
+            </span>
+          )}
+        </div>
         <h1 className="line-clamp-2 text-headline-md">{tab.title}</h1>
-        <p className="flex justify-between gap-3 text-body-sm text-on-surface-variant">
-          <span>{check.status === 'error' ? check.message : CHECK_TEXT[check.status]}</span>
-          <span className="shrink-0 tabular-nums">
-            {isYouTube ? 'YouTube' : 'Udemy'}
-            {tab.duration !== null && `, ${formatTime(tab.duration)}`}
-          </span>
+        <p>
+          <SpecLabel className="text-secondary">
+            {check.status === 'error' ? check.message : CHECK_TEXT[check.status]}
+          </SpecLabel>
         </p>
-      </div>
+      </Card>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-label-sm">
-          <span>Translation mode</span>
-          <button type="button" className="cursor-pointer text-accent" onClick={onCompareModes}>
-            Compare modes
+        <div className="flex items-center justify-between">
+          <SpecLabel>Translation mode</SpecLabel>
+          <button type="button" className="cursor-pointer" onClick={onCompareModes}>
+            <SpecLabel className="text-accent">Compare modes</SpecLabel>
           </button>
         </div>
         <SegmentedControl<Mode>
@@ -139,7 +146,7 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
       {isDubUnavailable && (
         <p
           role="alert"
-          className="rounded-md bg-warning-container p-3 text-body-sm text-on-warning-container"
+          className="border border-warning-border bg-warning-container p-3 text-body-sm text-on-warning-container"
         >
           Dubbing is only available in Arabic. Choose Captions or Arabic.
         </p>
@@ -156,14 +163,14 @@ interface LanguageSelectProps {
 function LanguageSelect({ value, onChange }: LanguageSelectProps) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-label-sm">Target language</span>
+      <SpecLabel>Target language</SpecLabel>
       <select
         value={value}
         onChange={(event) => {
           const code = event.target.value;
           if (isLanguageCode(code)) onChange(code);
         }}
-        className="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 text-body-md"
+        className="min-h-11 w-full border border-outline bg-surface-low px-3 text-body-md"
       >
         {TARGET_LANGUAGES.map((code) => (
           <option key={code} value={code}>

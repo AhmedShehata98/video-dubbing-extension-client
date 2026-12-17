@@ -4,6 +4,7 @@ import { sendToBackground, sendToTab } from '@/shared/messaging/send';
 import type { Job } from '@/shared/messaging/types';
 import { Button } from '@/shared/ui/Button';
 import { Badge, BrandHeader, Card, Screen, Status } from '@/shared/ui/layout';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { DubExport } from './DubExport';
 import { modeSummary } from './modes';
 
@@ -31,7 +32,7 @@ export function ReadyScreen({ tabId, job }: ReadyScreenProps) {
     <Screen
       isCentered
       header={
-        <BrandHeader>
+        <BrandHeader status="Build // Complete" statusTone="success">
           <Badge tone="success">Ready</Badge>
         </BrandHeader>
       }
@@ -40,7 +41,7 @@ export function ReadyScreen({ tabId, job }: ReadyScreenProps) {
           <Button icon="playArrow" onClick={() => void watch()}>
             Start watching
           </Button>
-          <Button variant="ghost" icon="refresh" onClick={regenerate}>
+          <Button variant="secondary" icon="refresh" onClick={regenerate}>
             Regenerate
           </Button>
         </>
@@ -56,9 +57,9 @@ export function ReadyScreen({ tabId, job }: ReadyScreenProps) {
         <span className="text-body-sm text-on-surface-variant">
           {voice ? `${language}, voice ${voice}` : `${language} ${modeSummary(input.mode)}`}
         </span>
-        <span className="text-label-sm text-secondary">
+        <SpecLabel className="text-secondary">
           {reused ? `${reused} saved step(s) reused` : '100% complete'}
-        </span>
+        </SpecLabel>
       </Card>
       {isDubbed && <DubExport tabId={tabId} title={input.title} />}
     </Screen>

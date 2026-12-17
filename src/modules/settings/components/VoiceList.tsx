@@ -17,14 +17,14 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
         <span className="text-body-sm text-on-surface-variant">
           Loading voices… The first load downloads the model.
         </span>
-        <div className="h-11 animate-pulse rounded-md bg-surface-mid" />
-        <div className="h-11 animate-pulse rounded-md bg-surface-mid" />
+        <div className="h-11 animate-pulse border border-outline-variant bg-surface-mid" />
+        <div className="h-11 animate-pulse border border-outline-variant bg-surface-mid" />
       </div>
     );
   }
   if (state.status === 'error') {
     return (
-      <div role="alert" className="flex flex-col gap-2 rounded-md bg-error-container p-3">
+      <div role="alert" className="flex flex-col gap-2 border border-error bg-error-container p-3">
         <p className="text-body-sm text-on-error-container">{state.message}</p>
         <Button variant="secondary" icon="refresh" onClick={retry}>
           Retry
@@ -46,10 +46,10 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
             <li
               key={voice}
               className={cn(
-                'flex min-h-11 shrink-0 items-center justify-between gap-2 rounded-md border px-3',
+                'flex min-h-12 shrink-0 items-center justify-between gap-2 border px-3',
                 isSelected
-                  ? 'border-primary bg-primary-container text-on-primary-container'
-                  : 'border-outline-variant bg-surface',
+                  ? 'border-highlight bg-primary-container text-on-primary-container'
+                  : 'border-outline-variant bg-surface-low',
               )}
             >
               <button
@@ -58,10 +58,15 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
                 onClick={() => onSelect(voice)}
                 className="flex flex-1 cursor-pointer items-center gap-2.5 py-2 text-title-sm"
               >
-                <Icon
-                  name={isSelected ? 'radioChecked' : 'radioUnchecked'}
-                  className={cn('size-4.5', isSelected ? 'text-accent' : 'text-outline')}
-                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'inline-flex size-4 shrink-0 items-center justify-center border',
+                    isSelected ? 'border-2 border-highlight bg-primary' : 'border-outline',
+                  )}
+                >
+                  {isSelected && <span className="size-2 bg-on-primary" />}
+                </span>
                 {voice}
               </button>
               <button
@@ -70,8 +75,10 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
                 disabled={sampling === voice}
                 onClick={() => void playSample(voice)}
                 className={cn(
-                  'inline-flex size-9 cursor-pointer items-center justify-center rounded-full',
-                  isSelected ? 'bg-primary text-on-primary' : 'bg-surface-mid text-on-surface',
+                  'inline-flex size-9 cursor-pointer items-center justify-center border',
+                  isSelected
+                    ? 'border-highlight bg-primary text-on-primary'
+                    : 'border-outline-variant bg-surface-mid text-on-surface',
                   sampling === voice && 'animate-pulse',
                 )}
               >

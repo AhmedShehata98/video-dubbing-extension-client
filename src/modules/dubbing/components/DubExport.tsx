@@ -61,7 +61,7 @@ export function DubExport({ tabId, title }: { tabId: number; title: string }) {
       <a
         href={state.url}
         download={toFileName(title)}
-        className="inline-flex min-h-11 items-center justify-center rounded-md border border-outline-variant text-label-lg"
+        className="inline-flex min-h-11 items-center justify-center border border-outline-variant bg-surface-mid text-label-lg hover:border-highlight"
       >
         Download dubbed audio (WAV)
       </a>

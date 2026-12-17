@@ -15,8 +15,6 @@ import movie from '@material-symbols/svg-400/outlined/movie.svg?raw';
 import pause from '@material-symbols/svg-400/outlined/pause.svg?raw';
 import playArrow from '@material-symbols/svg-400/outlined/play_arrow.svg?raw';
 import playCircle from '@material-symbols/svg-400/outlined/play_circle.svg?raw';
-import radioChecked from '@material-symbols/svg-400/outlined/radio_button_checked.svg?raw';
-import radioUnchecked from '@material-symbols/svg-400/outlined/radio_button_unchecked.svg?raw';
 import recordVoice from '@material-symbols/svg-400/outlined/record_voice_over.svg?raw';
 import refresh from '@material-symbols/svg-400/outlined/refresh.svg?raw';
 import settings from '@material-symbols/svg-400/outlined/settings.svg?raw';
@@ -48,8 +46,6 @@ const ICONS = {
   pause,
   playArrow,
   playCircle,
-  radioChecked,
-  radioUnchecked,
   recordVoice,
   refresh,
   settings,

@@ -13,7 +13,13 @@ export function ModeScreen({ onDone }: { onDone: () => void }) {
 
   return (
     <Screen
-      header={<BackHeader title="Choose translation mode" onBack={onDone} />}
+      header={
+        <BackHeader
+          title="Choose mode"
+          status={`Output // ${MODE_OPTIONS.length} modes`}
+          onBack={onDone}
+        />
+      }
       footer={<Button onClick={onDone}>Use {modeLabel(settings.mode)}</Button>}
     >
       {MODE_OPTIONS.map(({ value, label, description }) => {
@@ -25,10 +31,10 @@ export function ModeScreen({ onDone }: { onDone: () => void }) {
             aria-pressed={isSelected}
             onClick={() => void update({ mode: value })}
             className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-md border p-3.5 text-left',
+              'flex cursor-pointer items-center gap-3 border-2 p-3.5 text-left',
               isSelected
-                ? 'border-2 border-primary bg-primary-container text-on-primary-container'
-                : 'border-2 border-outline-variant bg-surface hover:border-primary',
+                ? 'border-highlight bg-primary text-on-primary'
+                : 'border-outline-variant bg-surface-low hover:border-highlight',
             )}
           >
             {/* Scaled down, so the miniature matches the preview on the home screen. */}
@@ -44,14 +50,15 @@ export function ModeScreen({ onDone }: { onDone: () => void }) {
             <span className="flex flex-1 flex-col gap-0.5">
               <span className="flex items-center gap-1.5 text-title-sm">
                 {label}
-                {value === 'both' && <Badge tone="neutral">Best</Badge>}
+                {value === 'both' && <Badge tone="success">Best</Badge>}
               </span>
               <span className="text-body-sm">{description}</span>
             </span>
-            <Icon
-              name={isSelected ? 'checkCircle' : 'radioUnchecked'}
-              className={cn('size-5.5', isSelected ? 'text-accent' : 'text-outline')}
-            />
+            {isSelected ? (
+              <Icon name="checkBox" className="size-5.5" />
+            ) : (
+              <span aria-hidden="true" className="size-4.5 shrink-0 border border-outline" />
+            )}
           </button>
         );
       })}

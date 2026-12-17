@@ -3,7 +3,8 @@ import { cn } from '@/shared/lib/cn';
 import { LANGUAGES, TARGET_LANGUAGES } from '@/shared/lib/languages';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
-import { BrandHeader, Loading, Screen } from '@/shared/ui/layout';
+import { Badge, BrandHeader, Loading, Screen } from '@/shared/ui/layout';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { UdemyNotice } from '@/shared/ui/UdemyNotice';
 
 /** Stitch 01. */
@@ -15,7 +16,11 @@ export function OnboardingScreen() {
 
   return (
     <Screen
-      header={<BrandHeader />}
+      header={
+        <BrandHeader status="YouTube · Udemy">
+          <Badge tone="success">Welcome</Badge>
+        </BrandHeader>
+      }
       footer={
         <Button onClick={finish}>
           Got it, get started
@@ -30,7 +35,9 @@ export function OnboardingScreen() {
         </p>
       </div>
       <fieldset>
-        <legend className="mb-2 text-label-sm">Choose your learning language</legend>
+        <legend className="mb-1.5">
+          <SpecLabel>Choose your learning language</SpecLabel>
+        </legend>
         <div className="grid grid-cols-2 gap-2">
           {TARGET_LANGUAGES.map((code) => {
             const isSelected = settings.targetLanguage === code;
@@ -41,16 +48,19 @@ export function OnboardingScreen() {
                 aria-pressed={isSelected}
                 onClick={() => void update({ targetLanguage: code })}
                 className={cn(
-                  'flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-md border-2 px-3',
+                  'flex min-h-11 cursor-pointer items-center justify-between gap-2 border px-3 text-left',
                   isSelected
-                    ? 'border-primary bg-primary-container text-on-primary-container'
-                    : 'border-outline-variant bg-surface',
+                    ? 'border-highlight bg-primary text-on-primary'
+                    : 'border-outline-variant bg-surface-low hover:border-highlight',
                 )}
               >
-                <span lang={code} className="text-title-sm">
-                  {LANGUAGES[code].native}
+                <span className="flex flex-col">
+                  <span className="text-label-sm">{LANGUAGES[code].name}</span>
+                  <span lang={code} className="text-spec opacity-80">
+                    {LANGUAGES[code].native}
+                  </span>
                 </span>
-                <span className="text-label-sm opacity-75">{LANGUAGES[code].name}</span>
+                {isSelected && <Icon name="checkBox" className="size-4.5" />}
               </button>
             );
           })}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LANGUAGES } from '@/shared/lib/languages';
 import { SegmentedControl, Slider, Toggle } from '@/shared/ui/controls';
 import { BackHeader, Loading, Screen } from '@/shared/ui/layout';
+import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { useSettings } from '../hooks/useSettings';
 import type { Settings } from '../services/store';
 import { CaptionSettings } from './CaptionSettings';
@@ -23,7 +24,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   return (
     <Screen
       header={
-        <BackHeader title="Settings" onBack={onBack}>
+        <BackHeader title="Settings" status={`Config // ${tab}`} onBack={onBack}>
           <SegmentedControl label="Settings section" options={TABS} value={tab} onChange={setTab} />
         </BackHeader>
       }
@@ -33,7 +34,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
       ) : (
         <>
           <div className="flex flex-col gap-2">
-            <span className="text-label-sm">AI Voice ({LANGUAGES.ar.name})</span>
+            <SpecLabel>AI Voice ({LANGUAGES.ar.name})</SpecLabel>
             <VoiceList selected={settings.voice} onSelect={(voice) => change({ voice })} />
           </div>
           <Slider
