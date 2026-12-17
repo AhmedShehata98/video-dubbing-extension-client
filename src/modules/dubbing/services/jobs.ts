@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { getSettings } from '@/modules/settings';
+import { getSettings, pickVoice } from '@/modules/settings';
 import { fetchTtsModels, runPipeline } from '@/shared/api/client';
 import { toErrorInfo } from '@/shared/api/errors';
 import type { PipelineRequest } from '@/shared/api/types';
@@ -25,12 +25,14 @@ function updateKeepAlive() {
   }
 }
 
-async function resolveVoice(preferred: string | null, signal: AbortSignal): Promise<string> {
-  if (preferred) return preferred;
-  const [model] = await fetchTtsModels(signal);
-  const voice = model?.voices[0]?.name;
-  if (!voice) throw new Error('The server has no dubbing voices');
-  return voice;
+async function resolveVoice(
+  model: string,
+  preferred: string | undefined,
+  signal: AbortSignal,
+): Promise<string> {
+  const models = await fetchTtsModels(signal);
+  const voices = models.find((item) => item.name === model)?.voices.map((voice) => voice.name);
+  return pickVoice(preferred, voices ?? []);
 }
 
 async function buildRequest(input: JobInput, signal: AbortSignal): Promise<PipelineRequest> {
@@ -41,7 +43,7 @@ async function buildRequest(input: JobInput, signal: AbortSignal): Promise<Pipel
     refresh: input.refresh,
   };
   if (input.mode === 'captions') return { ...base, until: 'translate' };
-  const { ttsSource, voice, localTts } = await getSettings();
+  const { ttsSource, builtinModel, builtinVoices, localTts } = await getSettings();
   if (ttsSource === 'local') {
     return {
       ...base,
@@ -50,7 +52,8 @@ async function buildRequest(input: JobInput, signal: AbortSignal): Promise<Pipel
       tts_provider: { base_url: localTts.baseUrl, model: localTts.model },
     };
   }
-  return { ...base, until: 'dub', voice: await resolveVoice(voice, signal) };
+  const voice = await resolveVoice(builtinModel, builtinVoices[builtinModel], signal);
+  return { ...base, until: 'dub', model: builtinModel, voice };
 }
 
 async function udemyTokenFor(url: string): Promise<string | undefined> {

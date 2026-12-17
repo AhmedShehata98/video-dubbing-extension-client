@@ -10,11 +10,13 @@ interface ErrorScreenProps {
   input: JobInput;
   error: ApiErrorInfo;
   onOpenSettings: () => void;
+  onOpenDubbingSettings: () => void;
 }
 
 /** Stitch 14, reused for every API error. */
-export function ErrorScreen({ tabId, input, error, onOpenSettings }: ErrorScreenProps) {
-  const { icon, title, hint, canRetry } = errorCopy(error.code);
+export function ErrorScreen(props: ErrorScreenProps) {
+  const { tabId, input, error, onOpenSettings, onOpenDubbingSettings } = props;
+  const { icon, title, hint, canRetry, opensDubbingSettings } = errorCopy(error.code);
 
   return (
     <Screen
@@ -26,6 +28,11 @@ export function ErrorScreen({ tabId, input, error, onOpenSettings }: ErrorScreen
       }
       footer={
         <>
+          {opensDubbingSettings && (
+            <Button icon="tune" onClick={onOpenDubbingSettings}>
+              Open dubbing settings
+            </Button>
+          )}
           {canRetry && (
             <Button
               icon="refresh"

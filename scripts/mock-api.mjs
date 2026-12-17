@@ -2,11 +2,15 @@
  * Stand-in for server/ with the same response shapes, for exercising slow and
  * failing requests. Configure it at runtime:
  *   curl -X POST localhost:8765/__mock -d '{"delayMs":45000,"fail":"tts"}'
+ * `"habibiReason":"Needs an NVIDIA GPU."` makes Habibi unavailable.
  */
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_PORT ?? 8765);
-let behaviour = { delayMs: 500, fail: null };
+let behaviour = { delayMs: 500, fail: null, habibiReason: null };
+/** Model name to the time its mock download started. */
+const downloads = new Map();
+const DOWNLOAD_MS = 8000;
 const progress = new Map();
 
 function wav(seconds, rate = 24000) {
@@ -28,6 +32,44 @@ function wav(seconds, rate = 24000) {
     buffer.writeInt16LE(Math.round(Math.sin((i / rate) * 2 * Math.PI * 440) * 3000), 44 + i * 2);
   }
   return buffer.toString('base64');
+}
+
+const MODELS = [
+  {
+    name: 'tiny-voca-arabic-v2.1',
+    label: 'Tiny Voca',
+    size_bytes: 21_400_000,
+    license: null,
+    note: 'Small and fast. Runs on any computer.',
+    voices: ['a000', 'am6', 'nf2'],
+  },
+  {
+    name: 'habibi-tts',
+    label: 'Habibi-TTS',
+    size_bytes: 1_403_000_000,
+    license: 'CC-BY-NC-SA-4.0 (non-commercial)',
+    note: 'Higher quality, slower. Needs an NVIDIA GPU.',
+    voices: ['MSA', 'Najdi', 'EGY'],
+  },
+];
+
+function modelInfo({ voices, ...model }) {
+  const reason = model.name === 'habibi-tts' ? behaviour.habibiReason : null;
+  const started = downloads.get(model.name);
+  const progress = started === undefined ? null : Math.min(1, (Date.now() - started) / DOWNLOAD_MS);
+  let status = 'not_downloaded';
+  if (progress !== null) status = progress < 1 ? 'downloading' : 'ready';
+  if (reason) status = 'unavailable';
+  return {
+    ...model,
+    status,
+    progress: status === 'downloading' ? progress : null,
+    error: null,
+    unavailable_reason: reason,
+    loaded: false,
+    sample_rate: null,
+    voices: voices.map((name, id) => ({ id, name })),
+  };
 }
 
 const times = [0, 3, 6, 9, 12, 15];
@@ -55,7 +97,7 @@ function pipeline(request) {
         ? {
             model: request.tts_provider
               ? `local:${request.tts_provider.model}`
-              : 'tiny-voca-arabic-v2.1',
+              : (request.model ?? 'tiny-voca-arabic-v2.1'),
             voice: request.voice,
             sample_rate: 24000,
             format: 'wav',
@@ -110,9 +152,13 @@ createServer(async (request, response) => {
     behaviour = { ...behaviour, ...body };
     return send(200, behaviour);
   }
-  if (pathname === '/tts/models') {
-    const voices = ['a000', 'am6', 'nf2'].map((name, id) => ({ id, name }));
-    return send(200, [{ name: 'tiny-voca-arabic-v2.1', loaded: true, sample_rate: 24000, voices }]);
+  if (pathname === '/tts/models') return send(200, MODELS.map(modelInfo));
+  const download = pathname.match(/^\/tts\/models\/([^/]+)\/download$/);
+  if (download) {
+    const model = MODELS.find((item) => item.name === download[1]);
+    if (!model) return send(404, { detail: { code: 'model_not_found', message: 'Unknown model' } });
+    if (!downloads.has(model.name)) downloads.set(model.name, Date.now());
+    return send(202, modelInfo(model));
   }
   if (pathname === '/tts')
     return send(200, { success: true, data: { segments: [{ audio_base64: wav(1) }] } });
@@ -127,6 +173,11 @@ createServer(async (request, response) => {
     if (isUdemy && !request.headers['x-udemy-access-token']) {
       const message = 'X-Udemy-Access-Token header is required';
       return send(401, { detail: { code: 'missing_credentials', message } });
+    }
+    const model = MODELS.find((item) => item.name === body.model);
+    if (model?.name === 'habibi-tts' && modelInfo(model).status !== 'ready') {
+      const message = `${model.label} is not downloaded yet. Download it in Settings.`;
+      return send(409, { detail: { code: 'model_not_ready', message } });
     }
     const steps = ['transcript', 'translation', ...(body.until === 'dub' ? ['tts'] : [])];
     for (const step of steps) {

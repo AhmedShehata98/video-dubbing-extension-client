@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchTtsModels, fetchVoiceSample } from '@/shared/api/client';
+import { fetchVoiceSample } from '@/shared/api/client';
 import { toErrorInfo } from '@/shared/api/errors';
 import { wavBlob } from '@/shared/lib/audio';
-
-type VoicesState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; model: string; voices: string[] };
 
 interface SampleState {
   voice: string;
@@ -20,9 +15,7 @@ interface Sample {
   url?: string;
 }
 
-export function useVoices() {
-  const [state, setState] = useState<VoicesState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+export function useVoiceSample(model: string) {
   const [sampleState, setSampleState] = useState<SampleState | null>(null);
   const [sampleError, setSampleError] = useState<string | null>(null);
   const sample = useRef<Sample | null>(null);
@@ -34,23 +27,6 @@ export function useVoices() {
     current?.audio?.pause();
     if (current?.url) URL.revokeObjectURL(current.url);
   }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchTtsModels(controller.signal)
-      .then(([model]) =>
-        setState({
-          status: 'ready',
-          model: model?.name ?? '',
-          voices: model?.voices.map((voice) => voice.name) ?? [],
-        }),
-      )
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setState({ status: 'error', message: toErrorInfo(error).message });
-      });
-    return () => controller.abort();
-  }, [attempt]);
 
   useEffect(() => stopSample, [stopSample]);
 
@@ -73,7 +49,7 @@ export function useVoices() {
     setSampleError(toErrorInfo(error).message);
   };
 
-  const startSample = async (model: string, voice: string) => {
+  const startSample = async (voice: string) => {
     stopSample();
     const current: Sample = { voice, controller: new AbortController() };
     sample.current = current;
@@ -95,11 +71,10 @@ export function useVoices() {
 
   /** Plays a voice's sample, or pauses and resumes the one already chosen. */
   const toggleSample = (voice: string) => {
-    if (state.status !== 'ready') return;
     setSampleError(null);
     const current = sample.current;
     if (current?.voice !== voice || !current.audio) {
-      void startSample(state.model, voice);
+      void startSample(voice);
     } else if (current.audio.paused) {
       current.audio.play().catch((error: unknown) => fail(current, error));
     } else {
@@ -107,10 +82,5 @@ export function useVoices() {
     }
   };
 
-  const retry = () => {
-    setState({ status: 'loading' });
-    setAttempt((value) => value + 1);
-  };
-
-  return { state, retry, toggleSample, sample: sampleState, sampleError };
+  return { toggleSample, sample: sampleState, sampleError };
 }

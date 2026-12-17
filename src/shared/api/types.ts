@@ -18,6 +18,8 @@ export interface PipelineRequest {
   target_lang: LanguageCode;
   until: 'translate' | 'dub';
   voice?: string;
+  /** Built-in model to dub with; the server's default if omitted. */
+  model?: string;
   tts_provider?: TtsProvider;
   refresh?: boolean;
   /** Lets the client ask which step this run is on. */
@@ -59,8 +61,20 @@ export interface PipelineResult {
   tts: TtsResult | null;
 }
 
+export type TtsModelStatus =
+  'unavailable' | 'not_downloaded' | 'downloading' | 'ready' | 'loaded' | 'error';
+
 export interface TtsModel {
   name: string;
+  label: string;
+  status: TtsModelStatus;
+  /** 0 to 1 while downloading. */
+  progress: number | null;
+  size_bytes: number | null;
+  license: string | null;
+  note: string | null;
+  error: string | null;
+  unavailable_reason: string | null;
   loaded: boolean;
   sample_rate: number | null;
   voices: { id: number; name: string }[];

@@ -1,6 +1,7 @@
 import { storage } from 'wxt/utils/storage';
 import type { LanguageCode } from '@/shared/lib/languages';
 import type { Mode } from '@/shared/messaging/types';
+import { withDefaults, type StoredSettings } from './defaults';
 
 export type CaptionPosition = 'top' | 'bottom' | 'draggable';
 
@@ -17,8 +18,9 @@ export interface Settings {
   mode: Mode;
   targetLanguage: LanguageCode;
   ttsSource: TtsSource;
-  /** null means the model's first voice. */
-  voice: string | null;
+  builtinModel: string;
+  /** Chosen voice per built-in model; a missing one means the model's first. */
+  builtinVoices: Record<string, string>;
   localTts: LocalTts;
   dubVolume: number;
   originalVolume: number;
@@ -32,28 +34,10 @@ export interface Settings {
   isUdemyNoticeAcknowledged: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = {
-  mode: 'both',
-  targetLanguage: 'ar',
-  ttsSource: 'builtin',
-  voice: null,
-  localTts: { baseUrl: 'http://localhost:8880', voice: '', model: 'tts-1' },
-  dubVolume: 100,
-  originalVolume: 15,
-  isOriginalLowered: true,
-  fontSize: 18,
-  position: 'bottom',
-  backgroundOpacity: 75,
-  isOriginalLineShown: true,
-  maxLines: 2,
-  isOnboarded: false,
-  isUdemyNoticeAcknowledged: false,
-};
-
-const item = storage.defineItem<Partial<Settings>>('local:settings', { fallback: {} });
+const item = storage.defineItem<StoredSettings>('local:settings', { fallback: {} });
 
 export async function getSettings(): Promise<Settings> {
-  return { ...DEFAULT_SETTINGS, ...(await item.getValue()) };
+  return withDefaults(await item.getValue());
 }
 
 let pending: Promise<unknown> = Promise.resolve();
@@ -65,5 +49,5 @@ export function updateSettings(patch: Partial<Settings>): Promise<unknown> {
 }
 
 export function watchSettings(onChange: (settings: Settings) => void): () => void {
-  return item.watch((value) => onChange({ ...DEFAULT_SETTINGS, ...value }));
+  return item.watch((value) => onChange(withDefaults(value)));
 }

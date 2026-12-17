@@ -1,47 +1,22 @@
 import { cn } from '@/shared/lib/cn';
-import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
-import { useVoices } from '../hooks/useVoices';
+import { useVoiceSample } from '../hooks/useVoiceSample';
 
 interface VoiceListProps {
-  selected: string | null;
+  model: string;
+  voices: string[];
+  selected: string;
   onSelect: (voice: string) => void;
 }
 
-export function VoiceList({ selected, onSelect }: VoiceListProps) {
-  const { state, retry, toggleSample, sample, sampleError } = useVoices();
+export function VoiceList({ model, voices, selected, onSelect }: VoiceListProps) {
+  const { toggleSample, sample, sampleError } = useVoiceSample(model);
 
-  if (state.status === 'loading') {
-    return (
-      <div role="status" className="flex flex-col gap-2">
-        <span className="text-body-sm text-on-surface-variant">
-          Loading voices… The first load downloads the model.
-        </span>
-        <div className="h-11 animate-pulse border border-outline-variant bg-surface-mid" />
-        <div className="h-11 animate-pulse border border-outline-variant bg-surface-mid" />
-      </div>
-    );
-  }
-  if (state.status === 'error') {
-    return (
-      <div role="alert" className="flex flex-col gap-2 border border-error bg-error-container p-3">
-        <p className="text-body-sm text-on-error-container">{state.message}</p>
-        <Button variant="secondary" icon="refresh" onClick={retry}>
-          Retry
-        </Button>
-      </div>
-    );
-  }
-  if (!state.voices.length) {
-    return <p className="text-body-sm text-on-surface-variant">The server has no voices.</p>;
-  }
-
-  const active = selected ?? state.voices[0];
   return (
     <>
       <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
-        {state.voices.map((voice) => {
-          const isSelected = voice === active;
+        {voices.map((voice) => {
+          const isSelected = voice === selected;
           const status = sample?.voice === voice ? sample.status : null;
           const isPlaying = status === 'playing';
           return (
@@ -90,6 +65,11 @@ export function VoiceList({ selected, onSelect }: VoiceListProps) {
           );
         })}
       </ul>
+      {sample?.status === 'loading' && (
+        <p role="status" className="text-body-sm text-on-surface-variant">
+          Preparing the sample. The first one loads the model, which can take a minute.
+        </p>
+      )}
       {sampleError && (
         <p role="alert" className="text-body-sm text-error">
           {sampleError}

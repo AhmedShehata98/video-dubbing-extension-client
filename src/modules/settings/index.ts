@@ -1,6 +1,8 @@
 export { useSettings } from './hooks/useSettings';
+export { useTtsModels } from './hooks/useTtsModels';
+export { BUILTIN_MODELS, TINY_MODEL, initialModel, pickVoice } from './services/builtinModels';
+export { DEFAULT_SETTINGS } from './services/defaults';
 export {
-  DEFAULT_SETTINGS,
   getSettings,
   updateSettings,
   watchSettings,

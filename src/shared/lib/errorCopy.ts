@@ -3,6 +3,8 @@ export interface ErrorCopy {
   title: string;
   hint?: string;
   canRetry: boolean;
+  /** The fix is in the dubbing settings. */
+  opensDubbingSettings?: boolean;
 }
 
 /** Shared by the popup error screen and the on-page error card. */
@@ -18,6 +20,22 @@ export function errorCopy(code: string): ErrorCopy {
         title: 'Dubbing failed',
         hint: 'With a local TTS server, check that it is running and knows the voice ID.',
         canRetry: true,
+      };
+    case 'model_not_ready':
+      return {
+        icon: 'graphicEq',
+        title: 'Voice model not downloaded',
+        hint: 'Download it in Settings, Dubbing, then retry.',
+        canRetry: true,
+        opensDubbingSettings: true,
+      };
+    case 'model_unavailable':
+      return {
+        icon: 'graphicEq',
+        title: 'Voice model unavailable',
+        hint: 'Choose another model in Settings, Dubbing.',
+        canRetry: true,
+        opensDubbingSettings: true,
       };
     case 'missing_credentials':
       return {

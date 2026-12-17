@@ -71,7 +71,12 @@ export async function fetchPipelineStep(
 }
 
 export function fetchTtsModels(signal: AbortSignal): Promise<TtsModel[]> {
-  return request<TtsModel[]>('/tts/models?load=true', { signal });
+  return request<TtsModel[]>('/tts/models', { signal });
+}
+
+/** Starts a download on the server; `fetchTtsModels` reports its progress. */
+export async function downloadTtsModel(name: string): Promise<void> {
+  await request<TtsModel>(`/tts/models/${encodeURIComponent(name)}/download`, { method: 'POST' });
 }
 
 /** Pass `provider` to synthesize with a local TTS server instead of `model`. */

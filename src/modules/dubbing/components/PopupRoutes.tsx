@@ -27,6 +27,7 @@ export function PopupRoutes() {
             <JobScreen
               tab={tab}
               onOpenSettings={openSettings}
+              onOpenDubbingSettings={() => void navigate('/settings/dubbing')}
               onCompareModes={() => void navigate('/mode')}
             />
           ) : (
@@ -36,6 +37,10 @@ export function PopupRoutes() {
       />
       <Route path="/mode" element={<ModeScreen onDone={goHome} />} />
       <Route path="/settings" element={<SettingsScreen onBack={goHome} />} />
+      <Route
+        path="/settings/dubbing"
+        element={<SettingsScreen onBack={goHome} initialTab="dubbing" />}
+      />
     </Routes>
   );
 }

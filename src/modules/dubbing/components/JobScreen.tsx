@@ -12,11 +12,13 @@ import { ReadyScreen } from './ReadyScreen';
 interface JobScreenProps {
   tab: ActiveTab;
   onOpenSettings: () => void;
+  onOpenDubbingSettings: () => void;
   onCompareModes: () => void;
 }
 
 /** Shows the screen that matches the state of this tab's job. */
-export function JobScreen({ tab, onOpenSettings, onCompareModes }: JobScreenProps) {
+export function JobScreen(props: JobScreenProps) {
+  const { tab, onOpenSettings, onOpenDubbingSettings, onCompareModes } = props;
   const job = useJob(tab.id);
 
   if (job === undefined) return <Loading label="Loading" />;
@@ -33,6 +35,7 @@ export function JobScreen({ tab, onOpenSettings, onCompareModes }: JobScreenProp
         input={job.input}
         error={job.error}
         onOpenSettings={onOpenSettings}
+        onOpenDubbingSettings={onOpenDubbingSettings}
       />
     );
   }

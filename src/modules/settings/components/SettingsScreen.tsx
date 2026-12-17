@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { LANGUAGES } from '@/shared/lib/languages';
 import { SegmentedControl, Slider, Toggle } from '@/shared/ui/controls';
 import { BackHeader, Loading, Screen } from '@/shared/ui/layout';
 import { SpecLabel } from '@/shared/ui/SpecLabel';
 import { useSettings } from '../hooks/useSettings';
 import type { Settings, TtsSource } from '../services/store';
+import { BuiltinModels } from './BuiltinModels';
 import { CaptionSettings } from './CaptionSettings';
 import { LocalTtsForm } from './LocalTtsForm';
-import { VoiceList } from './VoiceList';
 
 const TABS = [
   { value: 'captions', label: 'Captions' },
@@ -19,10 +18,15 @@ const SOURCES = [
   { value: 'local', label: 'Local server' },
 ] as const;
 
+interface SettingsScreenProps {
+  onBack: () => void;
+  initialTab?: (typeof TABS)[number]['value'];
+}
+
 /** Stitch 05 and 06. */
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+export function SettingsScreen({ onBack, initialTab = 'captions' }: SettingsScreenProps) {
   const { settings, update } = useSettings();
-  const [tab, setTab] = useState<(typeof TABS)[number]['value']>('captions');
+  const [tab, setTab] = useState(initialTab);
   // Shown before it is saved; the stored source changes only on Save.
   const [shownSource, setShownSource] = useState<TtsSource | null>(null);
 
@@ -58,10 +62,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             />
           </div>
           {source === 'builtin' ? (
-            <div className="flex flex-col gap-2">
-              <SpecLabel>AI Voice ({LANGUAGES.ar.name})</SpecLabel>
-              <VoiceList selected={settings.voice} onSelect={(voice) => change({ voice })} />
-            </div>
+            <BuiltinModels settings={settings} change={change} />
           ) : (
             <LocalTtsForm settings={settings} change={change} />
           )}
