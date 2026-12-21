@@ -48,8 +48,8 @@ export function NoTranscriptScreen({ onOpenSettings }: { onOpenSettings: () => v
       <Status
         icon="subtitlesOff"
         tone="warning"
-        title="This video has no English captions"
-        message="Choose a video with English captions to translate it."
+        title="This video has no captions"
+        message="Choose a video with captions to translate it."
       />
     </Screen>
   );

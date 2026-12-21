@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useSettings } from '@/modules/settings';
 import { formatTime } from '@/shared/lib/format';
+import type { TranscriptLanguage } from '@/shared/api/types';
 import {
+  baseLanguage,
   DUBBING_LANGUAGES,
   isLanguageCode,
   LANGUAGES,
+  SOURCE_LANGUAGE,
   TARGET_LANGUAGES,
   type LanguageCode,
 } from '@/shared/lib/languages';
@@ -24,9 +27,14 @@ import { NoTranscriptScreen } from './StatusScreens';
 const CHECK_TEXT: Record<Exclude<TranscriptCheck['status'], 'error'>, string> = {
   checking: 'Checking for an English transcript…',
   ready: 'English transcript found',
-  missing: 'No English transcript',
+  choose: 'No English transcript, choose a source language',
+  missing: 'No transcript',
   skipped: 'The English transcript is fetched when you start',
 };
+
+const SELECT = 'min-h-11 w-full border border-outline bg-surface-low px-3 text-body-md';
+const WARNING =
+  'border border-warning-border bg-warning-container p-3 text-body-sm text-on-warning-container';
 
 interface HomeProps {
   tab: ActiveTab;
@@ -38,8 +46,11 @@ interface HomeProps {
 export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
   const { settings, update } = useSettings();
   const isYouTube = tab.video?.platform === 'youtube';
-  const check = useTranscriptCheck(tab.url, isYouTube);
+  const platform = tab.video?.platform ?? null;
+  const canListCaptions = platform !== 'udemy' || settings?.isUdemyNoticeAcknowledged;
+  const check = useTranscriptCheck(tab.url, canListCaptions ? platform : null);
   const [isAskingConsent, setIsAskingConsent] = useState(false);
+  const [chosenSource, setChosenSource] = useState<string | null>(null);
 
   if (!settings) return <Loading label="Loading" />;
   if (check.status === 'missing') return <NoTranscriptScreen onOpenSettings={onOpenSettings} />;
@@ -47,11 +58,22 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
   const { mode, targetLanguage } = settings;
   const isDubUnavailable = mode !== 'captions' && !DUBBING_LANGUAGES.includes(targetLanguage);
 
+  // The target language cannot also be the source.
+  const sourceOptions =
+    check.status === 'choose'
+      ? check.options.filter((option) => baseLanguage(option.code) !== targetLanguage)
+      : [];
+  const selectedSource =
+    sourceOptions.find((option) => option.code === chosenSource) ?? sourceOptions[0];
+  const sourceLanguage =
+    check.status === 'ready' ? check.sourceLanguage : (selectedSource?.code ?? SOURCE_LANGUAGE);
+  const hasNoSource = check.status === 'choose' && !selectedSource;
+
   const start = () =>
     void sendToBackground({
       type: 'job/start',
       tabId: tab.id,
-      input: { url: tab.url, title: tab.title, mode, targetLanguage },
+      input: { url: tab.url, title: tab.title, mode, sourceLanguage, targetLanguage },
     });
 
   const handleTranslate = () => {
@@ -63,8 +85,12 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
   };
 
   if (isAskingConsent) {
-    const answer = async (isAccepted: boolean) => {
-      if (isAccepted) await update({ isUdemyNoticeAcknowledged: true });
+    // Back to the home screen first: the captions can be listed now, and one may be chosen.
+    const allow = async () => {
+      await update({ isUdemyNoticeAcknowledged: true });
+      setIsAskingConsent(false);
+    };
+    const skip = () => {
       start();
       setIsAskingConsent(false);
     };
@@ -74,8 +100,8 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
         header={<BrandHeader status="Udemy // Token notice" />}
         footer={
           <>
-            <Button onClick={() => void answer(true)}>Allow and translate</Button>
-            <Button variant="secondary" onClick={() => void answer(false)}>
+            <Button onClick={() => void allow()}>Allow</Button>
+            <Button variant="secondary" onClick={skip}>
               Continue without the token
             </Button>
           </>
@@ -94,7 +120,11 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
         </BrandHeader>
       }
       footer={
-        <Button icon="autoAwesome" disabled={isDubUnavailable} onClick={handleTranslate}>
+        <Button
+          icon="autoAwesome"
+          disabled={isDubUnavailable || hasNoSource || check.status === 'checking'}
+          onClick={handleTranslate}
+        >
           Translate this video
         </Button>
       }
@@ -138,20 +168,52 @@ export function HomeScreen({ tab, onOpenSettings, onCompareModes }: HomeProps) {
         />
       </div>
 
+      {selectedSource && (
+        <SourceSelect
+          options={sourceOptions}
+          value={selectedSource.code}
+          onChange={setChosenSource}
+        />
+      )}
+
       <LanguageSelect
         value={targetLanguage}
         onChange={(code) => void update({ targetLanguage: code })}
       />
 
+      {hasNoSource && (
+        <p role="alert" className={WARNING}>
+          The only captions are in the target language. Choose another target language.
+        </p>
+      )}
+
       {isDubUnavailable && (
-        <p
-          role="alert"
-          className="border border-warning-border bg-warning-container p-3 text-body-sm text-on-warning-container"
-        >
+        <p role="alert" className={WARNING}>
           Dubbing is only available in Arabic. Choose Captions or Arabic.
         </p>
       )}
     </Screen>
+  );
+}
+
+interface SourceSelectProps {
+  options: TranscriptLanguage[];
+  value: string;
+  onChange: (code: string) => void;
+}
+
+function SourceSelect({ options, value, onChange }: SourceSelectProps) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <SpecLabel>Source language</SpecLabel>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className={SELECT}>
+        {options.map((option) => (
+          <option key={option.code} value={option.code}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -170,7 +232,7 @@ function LanguageSelect({ value, onChange }: LanguageSelectProps) {
           const code = event.target.value;
           if (isLanguageCode(code)) onChange(code);
         }}
-        className="min-h-11 w-full border border-outline bg-surface-low px-3 text-body-md"
+        className={SELECT}
       >
         {TARGET_LANGUAGES.map((code) => (
           <option key={code} value={code}>

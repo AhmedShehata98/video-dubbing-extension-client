@@ -3,11 +3,12 @@
  * failing requests. Configure it at runtime:
  *   curl -X POST localhost:8765/__mock -d '{"delayMs":45000,"fail":"tts"}'
  * `"habibiReason":"Needs an NVIDIA GPU."` makes Habibi unavailable.
+ * `"captions":["ja","de"]` changes the caption languages of every video.
  */
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_PORT ?? 8765);
-let behaviour = { delayMs: 500, fail: null, habibiReason: null };
+let behaviour = { delayMs: 500, fail: null, habibiReason: null, captions: ['en'] };
 /** Model name to the time its mock download started. */
 const downloads = new Map();
 const DOWNLOAD_MS = 8000;
@@ -162,8 +163,14 @@ createServer(async (request, response) => {
   }
   if (pathname === '/tts')
     return send(200, { success: true, data: { segments: [{ audio_base64: wav(1) }] } });
-  if (pathname === '/transcript/youtube/languages') {
-    return send(200, [{ name: 'English', code: 'en', is_generated: false }]);
+  if (/^\/transcript\/(youtube|udemy)\/languages$/.test(pathname)) {
+    const names = new Intl.DisplayNames('en', { type: 'language' });
+    const tracks = behaviour.captions.map((code) => ({
+      name: names.of(code),
+      code,
+      is_generated: false,
+    }));
+    return send(200, tracks);
   }
   if (pathname.startsWith('/pipeline/progress/')) {
     return send(200, { step: progress.get(pathname.split('/').pop()) ?? null });

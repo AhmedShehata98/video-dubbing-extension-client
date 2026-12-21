@@ -52,13 +52,18 @@ export const LANGUAGES = {
 
 export type LanguageCode = keyof typeof LANGUAGES;
 
-/** The server's default; it cannot detect the source language for every platform. */
+/** Preferred when the video has it; also sent when the captions cannot be listed. */
 export const SOURCE_LANGUAGE: LanguageCode = 'en';
 
 /** The built-in TTS models are Arabic, and /tts/models does not report a language. */
 export const DUBBING_LANGUAGES: readonly LanguageCode[] = ['ar'];
 
 export const TARGET_LANGUAGES: readonly LanguageCode[] = ['ar', 'es', 'fr', 'de', 'it', 'pt', 'ru'];
+
+/** 'es-419' -> 'es'. */
+export function baseLanguage(code: string): string {
+  return code.split('-', 1).join('').toLowerCase();
+}
 
 export function isLanguageCode(value: string): value is LanguageCode {
   return value in LANGUAGES;

@@ -95,14 +95,15 @@ export async function fetchVoiceSample(
   return segment.audio_base64;
 }
 
-export function fetchYouTubeLanguages(
+/** Udemy lists the captions of a lecture only with the user's token. */
+export function fetchTranscriptLanguages(
+  platform: 'youtube' | 'udemy',
   url: string,
-  signal: AbortSignal,
+  options: { signal: AbortSignal; udemyToken?: string },
 ): Promise<TranscriptLanguage[]> {
+  const headers = options.udemyToken ? { 'X-Udemy-Access-Token': options.udemyToken } : undefined;
   return request<TranscriptLanguage[]>(
-    `/transcript/youtube/languages?url=${encodeURIComponent(url)}`,
-    {
-      signal,
-    },
+    `/transcript/${platform}/languages?url=${encodeURIComponent(url)}`,
+    { signal: options.signal, headers },
   );
 }

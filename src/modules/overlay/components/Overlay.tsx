@@ -78,6 +78,7 @@ function ReadyLayer({ controller, state }: ReadyLayerProps) {
           caption={state.caption}
           settings={settings}
           language={language}
+          sourceLanguage={input.sourceLanguage}
           title={title}
           isPaused={state.isPaused}
           onTogglePause={() => controller.command(state.isPaused ? 'resume' : 'pause')}

@@ -14,7 +14,7 @@ export interface TtsProvider {
 
 export interface PipelineRequest {
   url: string;
-  source_lang: LanguageCode;
+  source_lang: string;
   target_lang: LanguageCode;
   until: 'translate' | 'dub';
   voice?: string;

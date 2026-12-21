@@ -3,7 +3,6 @@ import { getSettings, pickVoice } from '@/modules/settings';
 import { fetchTtsModels, runPipeline } from '@/shared/api/client';
 import { toErrorInfo } from '@/shared/api/errors';
 import type { PipelineRequest } from '@/shared/api/types';
-import { SOURCE_LANGUAGE } from '@/shared/lib/languages';
 import { isSameVideo, parseVideoUrl } from '@/shared/lib/platform';
 import { sendToTab } from '@/shared/messaging/send';
 import type { BackgroundMessage, JobInput } from '@/shared/messaging/types';
@@ -38,7 +37,7 @@ async function resolveVoice(
 async function buildRequest(input: JobInput, signal: AbortSignal): Promise<PipelineRequest> {
   const base = {
     url: input.url,
-    source_lang: SOURCE_LANGUAGE,
+    source_lang: input.sourceLanguage,
     target_lang: input.targetLanguage,
     refresh: input.refresh,
   };

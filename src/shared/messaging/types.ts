@@ -7,6 +7,8 @@ export interface JobInput {
   url: string;
   title: string;
   mode: Mode;
+  /** Caption code of the video, such as 'en' or 'es-419'. */
+  sourceLanguage: string;
   targetLanguage: LanguageCode;
   refresh?: boolean;
 }

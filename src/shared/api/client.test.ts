@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchYouTubeLanguages, runPipeline } from './client';
+import { fetchTranscriptLanguages, runPipeline } from './client';
 import { parseErrorBody } from './errors';
 
 const request = {
@@ -57,12 +57,13 @@ describe('runPipeline', () => {
   });
 });
 
-describe('fetchYouTubeLanguages', () => {
+describe('fetchTranscriptLanguages', () => {
   it('uses the route mounted under /transcript', async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
     vi.stubGlobal('fetch', fetchMock);
 
-    await fetchYouTubeLanguages('https://youtu.be/a', new AbortController().signal);
+    const { signal } = new AbortController();
+    await fetchTranscriptLanguages('youtube', 'https://youtu.be/a', { signal });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
       'http://api.test/transcript/youtube/languages?url=https%3A%2F%2Fyoutu.be%2Fa',

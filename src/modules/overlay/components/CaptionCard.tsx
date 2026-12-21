@@ -48,6 +48,7 @@ interface CaptionCardProps {
   caption: { text: string; original: string | null } | null;
   settings: Settings;
   language: LanguageCode;
+  sourceLanguage: string;
   title: string;
   isPaused: boolean;
   onTogglePause: () => void;
@@ -56,7 +57,8 @@ interface CaptionCardProps {
 
 /** Stitch 18, 19 and 21. */
 export function CaptionCard(props: CaptionCardProps) {
-  const { caption, settings, language, title, isPaused, onTogglePause, onClose } = props;
+  const { caption, settings, language, sourceLanguage, title } = props;
+  const { isPaused, onTogglePause, onClose } = props;
   const [isMinimized, setIsMinimized] = useState(false);
   const isDraggable = settings.position === 'draggable';
   const { offset, handlers } = useDrag(isDraggable);
@@ -120,7 +122,12 @@ export function CaptionCard(props: CaptionCardProps) {
               {caption.text}
             </p>
             {settings.isOriginalLineShown && caption.original && (
-              <p dir="ltr" lang="en" className="text-body-sm text-on-primary/75" style={clamp}>
+              <p
+                dir="auto"
+                lang={sourceLanguage}
+                className="text-body-sm text-on-primary/75"
+                style={clamp}
+              >
                 {caption.original}
               </p>
             )}
