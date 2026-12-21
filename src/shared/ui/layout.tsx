@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import logo from '@/assets/logo.svg';
 import { cn } from '@/shared/lib/cn';
 import { Brackets } from './Brackets';
 import { IconButton } from './Button';
@@ -51,9 +52,7 @@ export function BrandHeader({ status, statusTone = 'accent', children }: BrandHe
   return (
     <header className="flex items-center justify-between border-b border-outline-variant pb-3">
       <div className="flex items-center gap-2">
-        <div className="flex size-9 items-center justify-center border border-primary-border bg-primary text-on-primary">
-          <Icon name="translate" />
-        </div>
+        <img src={logo} alt="" className="size-9" />
         <div className="flex flex-col">
           <span className="text-title-sm">Video Localization</span>
           {status && <SpecLabel className={STATUS_TONES[statusTone]}>{status}</SpecLabel>}

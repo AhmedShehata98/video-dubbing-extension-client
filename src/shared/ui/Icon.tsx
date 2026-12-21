@@ -23,7 +23,6 @@ import subtitles from '@material-symbols/svg-400/outlined/subtitles.svg?raw';
 import subtitlesOff from '@material-symbols/svg-400/outlined/subtitles_off.svg?raw';
 import sync from '@material-symbols/svg-400/outlined/sync.svg?raw';
 import syncProblem from '@material-symbols/svg-400/outlined/sync_problem.svg?raw';
-import translate from '@material-symbols/svg-400/outlined/translate.svg?raw';
 import tune from '@material-symbols/svg-400/outlined/tune.svg?raw';
 import warning from '@material-symbols/svg-400/outlined/warning.svg?raw';
 import { cn } from '@/shared/lib/cn';
@@ -54,7 +53,6 @@ const ICONS = {
   subtitlesOff,
   sync,
   syncProblem,
-  translate,
   tune,
   warning,
 };

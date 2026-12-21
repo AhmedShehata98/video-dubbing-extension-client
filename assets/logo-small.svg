@@ -1,0 +1,6 @@
+<!-- Source of the 16 and 32px icons: one unit of four is a whole pixel at 16px. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#1d4ed8"/>
+  <path d="M8 16v32l20-16z" fill="#fff"/>
+  <path d="M32 24h8v16h-8zM44 12h4v40h-4zM52 20h4v24h-4z" fill="#7dd3fc"/>
+</svg>
